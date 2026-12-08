@@ -54,7 +54,7 @@ export default function Hero() {
                 Ghabriel Theo P. S.
                 <span aria-hidden="true" className="mx-1" />
                 <span aria-hidden="true" className="mx-1" />
-                Malang, Indonesia
+                Indonesia
               </p>
 
               <h1
@@ -144,11 +144,8 @@ export default function Hero() {
               </div>
 
               {/* Floating status pill badge anchored to corner */}
-              <div className="absolute -top-3 -right-3 rounded-full border border-line-strong bg-surface px-4 py-2 shadow-lg">
-                <p className="flex items-center gap-2 font-mono text-[11px] tracking-wider text-ink">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald" />
-                  Open to work
-                </p>
+              <div className="absolute -top-3 -right-3 bg-[#070D0B]/85 backdrop-blur-md border border-emerald-500/25 text-zinc-200 font-mono text-[11px] tracking-widest uppercase px-3 py-1.5 rounded-md">
+                FULL-STACK
               </div>
             </div>
           </div>

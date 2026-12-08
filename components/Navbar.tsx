@@ -118,7 +118,7 @@ export default function Navbar() {
             /
           </span>
           <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400 md:inline">
-            Malang, ID
+            Indonesia
           </span>
         </a>
 
