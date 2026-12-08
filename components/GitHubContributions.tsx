@@ -11,11 +11,11 @@ import {
 const refreshIntervalMs = 15 * 60 * 1000;
 
 const levelClasses: Record<GitHubContributionDay["level"], string> = {
-  0: "bg-[#E8DCC4]/[0.08]",
-  1: "bg-[#3E6743]",
-  2: "bg-[#54824D]",
-  3: "bg-[#70A458]",
-  4: "bg-[#93BD6A]",
+  0: "bg-ink/[0.07]",
+  1: "bg-ink/25",
+  2: "bg-ink/45",
+  3: "bg-ink/70",
+  4: "bg-ink",
 };
 const contributionLevels: ContributionLevel[] = [0, 1, 2, 3, 4];
 
@@ -134,28 +134,24 @@ export default function GitHubContributions() {
   }
 
   return (
-    <section
-      aria-labelledby="github-contributions-title"
-      className="mt-8 rounded-2xl border border-[#E8DCC4]/15 bg-[#1F3D2B]/80 p-4 sm:p-6"
-    >
+    <section aria-labelledby="github-contributions-title" className="mt-14 lg:mt-20">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#E8DCC4]/75">
-            Progress publik
-          </p>
+          <p className="label">Progress publik</p>
           <h3
             id="github-contributions-title"
-            className="mt-1 font-display text-lg font-semibold text-[#E8DCC4] sm:text-xl"
+            className="display mt-2 text-[1.375rem] leading-tight text-ink"
           >
             Kontribusi GitHub
           </h3>
-          <p className="mt-1 text-sm text-[#E8DCC4]/80">
+          <p className="mt-1 text-[0.9375rem] text-muted">
             Aktivitas kontribusi dalam 12 bulan terakhir.
           </p>
         </div>
         {data && (
-          <p className="font-display text-sm text-[#E8DCC4]">
-            <span className="font-semibold">{data.total}</span> kontribusi
+          <p className="font-mono text-[13px] text-muted">
+            <span className="num font-medium text-ink">{data.total}</span>{" "}
+            kontribusi
           </p>
         )}
       </div>
@@ -163,26 +159,23 @@ export default function GitHubContributions() {
       {isLoading && !data && (
         <p
           role="status"
-          className="mt-5 flex min-h-12 items-center gap-3 text-sm text-[#E8DCC4]/80"
+          className="mt-6 flex min-h-12 items-center gap-3 font-mono text-[13px] text-muted"
         >
           <span
             aria-hidden="true"
-            className="size-4 animate-spin rounded-full border-2 border-[#E8DCC4]/30 border-t-[#E8DCC4]"
+            className="size-3.5 animate-spin rounded-full border border-line-strong border-t-ink"
           />
           Memuat aktivitas GitHub...
         </p>
       )}
 
       {error && !data && (
-        <div
-          role="alert"
-          className="mt-5 flex flex-wrap items-center gap-3 text-sm text-[#E8DCC4]"
-        >
-          <p>{error}</p>
+        <div role="alert" className="mt-6 flex flex-wrap items-center gap-3">
+          <p className="text-[0.9375rem] text-ink">{error}</p>
           <button
             type="button"
             onClick={retry}
-            className="inline-flex min-h-11 items-center rounded-sm border border-[#E8DCC4]/40 px-4 font-medium transition-colors hover:border-[#E8DCC4] hover:bg-[#E8DCC4]/10 active:bg-[#E8DCC4]/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8DCC4]"
+            className="btn btn--tonal px-3 text-[13px]"
           >
             Coba lagi
           </button>
@@ -192,7 +185,7 @@ export default function GitHubContributions() {
       {data && (
         <>
           {data.total === 0 && (
-            <p className="mt-5 text-sm text-[#E8DCC4]/80">
+            <p className="mt-6 text-[0.9375rem] text-muted">
               Belum ada kontribusi publik selama periode ini. Aktivitas
               berikutnya akan muncul di sini.
             </p>
@@ -200,17 +193,17 @@ export default function GitHubContributions() {
 
           <div
             aria-label="Grafik kontribusi GitHub, gulir horizontal untuk melihat semua minggu"
-            className="mt-5 overflow-x-auto pb-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8DCC4]"
+            className="mt-6 overflow-x-auto pb-2"
             role="group"
             tabIndex={0}
           >
-            <p className="mb-2 text-xs text-[#E8DCC4]/70 sm:hidden">
+            <p className="mb-2 text-[12px] text-muted sm:hidden">
               Geser grafik ke samping untuk melihat seluruh tahun.
             </p>
             <div className="w-max">
               <div
                 aria-hidden="true"
-                className="mb-2 grid auto-cols-[0.625rem] grid-flow-col gap-1 font-mono text-[9px] text-[#E8DCC4]/70"
+                className="mb-2 grid auto-cols-[0.625rem] grid-flow-col gap-1 font-mono text-[9px] tracking-[0.04em] text-muted"
               >
                 {monthLabels.map((label, index) => (
                   <span key={`${label}-${index}`} className="whitespace-nowrap">
@@ -253,7 +246,7 @@ export default function GitHubContributions() {
             </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#E8DCC4]/80">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-muted">
             <p>
               Data kontribusi publik GitHub disegarkan otomatis secara berkala.
             </p>
@@ -277,13 +270,13 @@ export default function GitHubContributions() {
           {error && (
             <div
               role="status"
-              className="mt-4 flex flex-wrap items-center gap-3 border-t border-[#E8DCC4]/10 pt-4 text-sm text-[#E8DCC4]"
+              className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[0.9375rem] text-ink"
             >
               <p>Pembaruan gagal. Data sebelumnya tetap ditampilkan.</p>
               <button
                 type="button"
                 onClick={retry}
-                className="inline-flex min-h-11 items-center rounded-sm px-3 font-medium underline underline-offset-4 transition-colors hover:text-white active:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8DCC4]"
+                className="link min-h-11 font-mono text-[13px] font-normal"
               >
                 Coba lagi
               </button>

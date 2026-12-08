@@ -109,7 +109,7 @@ export default function CertificateModal({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-[#1F3D2B]/90 p-3 sm:p-6"
+      className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-deep/90 p-3 sm:p-6"
     >
       <motion.div
         ref={dialogRef}
@@ -117,13 +117,13 @@ export default function CertificateModal({
         aria-modal="true"
         aria-labelledby="certificate-modal-title"
         tabIndex={-1}
-        initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }}
+        initial={reduceMotion ? false : { opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
-        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
-        transition={{ duration: reduceMotion ? 0 : 0.24, ease: "easeOut" }}
-        className="relative flex max-h-full w-full max-w-6xl cursor-auto flex-col overflow-hidden rounded-xl border border-white/15 bg-bg-secondary shadow-[0_24px_70px_rgba(31,61,43,0.32)]"
+        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
+        transition={{ duration: reduceMotion ? 0 : 0.22, ease: "easeOut" }}
+        className="relative flex max-h-full w-full max-w-6xl cursor-auto flex-col overflow-hidden rounded-lg border border-line bg-paper"
       >
-        <div className="relative flex h-[min(66dvh,60rem)] min-h-0 items-center justify-center bg-neutral sm:h-[min(76dvh,60rem)]">
+        <div className="relative flex h-[min(66dvh,60rem)] min-h-0 items-center justify-center bg-surface">
           <Image
             src={certificate.image}
             alt={certificate.title}
@@ -137,9 +137,9 @@ export default function CertificateModal({
             type="button"
             onClick={onClose}
             aria-label="Close certificate preview"
-            className="absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/45 bg-neutral/90 text-white transition-colors hover:border-primary hover:text-primary active:bg-bg-tertiary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="absolute right-3 top-3 z-10 inline-flex size-11 items-center justify-center rounded-sm border border-line bg-paper text-ink transition-colors hover:border-line-strong hover:bg-surface"
           >
-            <X size={20} aria-hidden="true" />
+            <X size={18} aria-hidden="true" />
           </button>
 
           {canGoPrevious && (
@@ -147,9 +147,9 @@ export default function CertificateModal({
               type="button"
               onClick={() => onNavigate(-1)}
               aria-label="Previous certificate"
-              className="absolute left-3 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/45 bg-neutral/90 text-white transition-colors hover:border-primary hover:text-primary active:bg-bg-tertiary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="absolute left-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-sm border border-line bg-paper text-ink transition-colors hover:border-line-strong hover:bg-surface"
             >
-              <ChevronLeft size={20} aria-hidden="true" />
+              <ChevronLeft size={18} aria-hidden="true" />
             </button>
           )}
 
@@ -158,25 +158,25 @@ export default function CertificateModal({
               type="button"
               onClick={() => onNavigate(1)}
               aria-label="Next certificate"
-              className="absolute right-3 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/45 bg-neutral/90 text-white transition-colors hover:border-primary hover:text-primary active:bg-bg-tertiary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="absolute right-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-sm border border-line bg-paper text-ink transition-colors hover:border-line-strong hover:bg-surface"
             >
-              <ChevronRight size={20} aria-hidden="true" />
+              <ChevronRight size={18} aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className="flex items-start justify-between gap-4 border-t border-white/10 px-4 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-4 border-t border-line px-4 py-4 sm:px-6">
           <div className="min-w-0">
             <h2
               id="certificate-modal-title"
-              className="font-display text-lg font-medium text-white sm:text-xl"
+              className="display text-[1.125rem] leading-tight text-ink sm:text-[1.375rem]"
             >
               {certificate.title}
             </h2>
-            <p className="mt-1 text-sm text-text-secondary">
+            <p className="mt-1 text-[0.9375rem] text-muted">
               {certificate.org}
             </p>
-            <p className="mt-1 font-mono text-[11px] text-text-muted">
+            <p className="mt-1 font-mono text-[12px] text-muted">
               {certificate.date}
             </p>
           </div>
@@ -185,7 +185,7 @@ export default function CertificateModal({
               href={certificate.pdf}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-white/40 px-3 text-xs font-medium text-white transition-colors hover:border-primary hover:text-primary active:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="btn btn--tonal shrink-0 px-3 text-xs"
             >
               Open PDF
             </a>

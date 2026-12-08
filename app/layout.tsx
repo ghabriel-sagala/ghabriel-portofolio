@@ -1,35 +1,38 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk, Space_Mono } from "next/font/google";
-import { LayoutGroup } from "framer-motion";
+import {
+  DM_Mono,
+  Syne,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import BackgroundEffects from "@/components/BackgroundEffects";
-import ScrollProgress from "@/components/ScrollProgress";
-import ScrollToTop from "@/components/ScrollToTop";
-import Preloader from "@/components/Preloader";
+import { BackgroundEffects } from "@/components/BackgroundEffects";
 
-const inter = Inter({
+const syne = Syne({
   subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-syne",
+  display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-space",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
+  display: "swap",
 });
 
-const spaceMono = Space_Mono({
+const dmMono = DM_Mono({
   subsets: ["latin"],
-  variable: "--font-space-mono",
-  weight: ["400", "700"],
+  weight: ["400", "500"],
+  variable: "--font-dm-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Ghabriel | Software Engineer",
+    default: "Ghabriel Theo Petra Sagala | Software Engineer",
     template: "%s | Ghabriel",
   },
   description:
@@ -53,7 +56,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://ghabriel-portofolio.vercel.app",
     siteName: "Ghabriel Portfolio",
-    title: "Ghabriel | Software Engineer",
+    title: "Ghabriel Theo Petra Sagala | Software Engineer",
     description:
       "Portfolio of Ghabriel Theo Petra Sagala, Fullstack Developer & Tech Enthusiast.",
     images: [
@@ -67,7 +70,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ghabriel | Software Engineer",
+    title: "Ghabriel Theo Petra Sagala | Software Engineer",
     description:
       "Portfolio of Ghabriel Theo Petra Sagala, Fullstack Developer & Tech Enthusiast.",
     images: ["/og-image.png"],
@@ -85,24 +88,27 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth bg-[#1F3D2B]">
+    <html lang="en" data-type="software" data-radius="soft" data-buttons="arrow" data-motion="on">
       <head>
         <link rel="canonical" href="https://ghabriel-portofolio.vercel.app" />
+        <meta name="site-kind" content="software" />
+        <meta name="page-type" content="software" />
       </head>
       <body
-        className={`${inter.variable} ${spaceGrotesk.variable} ${spaceMono.variable} antialiased relative min-h-screen flex flex-col bg-[#1F3D2B] text-[#E8DCC4]`}
+        className={`${syne.variable} ${jakarta.variable} ${dmMono.variable} relative flex min-h-screen flex-col bg-obsidian font-body text-ink antialiased overflow-x-clip`}
       >
-        <LayoutGroup id="portfolio-intro">
-          <Preloader />
-          <BackgroundEffects />
-          <Navbar />
-          <main className="relative z-10 mx-auto min-h-screen w-full max-w-[90rem] flex-1 overflow-x-clip bg-[#1F3D2B] px-4 pb-20 text-[#E8DCC4] sm:px-6 lg:px-10">
-            {children}
-          </main>
-          <Footer />
-          <ScrollToTop />
-          <ScrollProgress />
-        </LayoutGroup>
+        <div className="bg-grid" aria-hidden="true" />
+        <div className="bg-mesh" aria-hidden="true">
+          <div className="bg-mesh__layer bg-mesh__layer--1" />
+          <div className="bg-mesh__layer bg-mesh__layer--2" />
+          <div className="bg-mesh__layer bg-mesh__layer--3" />
+        </div>
+        <Navbar />
+        <BackgroundEffects reducedMotion={false} />
+        <main className="relative w-full flex-1 overflow-x-clip bg-obsidian text-ink">
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

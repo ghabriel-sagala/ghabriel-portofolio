@@ -1,10 +1,11 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Mail, Send, MapPin, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Send } from "lucide-react";
 import AnimatedCounter from "./AnimatedCounter";
 import { FaLinkedin as Linkedin } from "react-icons/fa";
 import { useState } from "react";
+import { motion } from "framer-motion";
+import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 
 const socials = [
   {
@@ -21,24 +22,13 @@ const socials = [
   },
 ];
 
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-  },
-};
+const fieldClass =
+  "min-h-11 w-full rounded-sm border border-line bg-paper px-3 py-2.5 text-[0.9375rem] text-ink placeholder:text-muted/70 transition-colors focus:border-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
-const item = {
-  hidden: { opacity: 0, y: 30 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring" as const, stiffness: 100, damping: 10 },
-  },
-};
+const labelClass = "mb-2 block font-mono text-[12px] leading-none text-muted";
 
 export default function Contact() {
+  const reduceMotion = useReducedMotionPreference();
   const [formState, setFormState] = useState({
     name: "",
     email: "",
@@ -72,232 +62,104 @@ export default function Contact() {
   };
 
   return (
-    <section className="relative py-16 md:py-24">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-12">
-        {/* Section header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
+    <section className="py-20 sm:py-24 lg:py-32">
+      <div className="shell">
+        <motion.p
+          className="label"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6 }}
-          className="max-w-3xl mb-10 md:mb-16"
+          transition={{ duration: reduceMotion ? 0 : 0.5 }}
         >
-          <span className="text-xs font-mono uppercase tracking-[0.3em] text-[var(--color-accent-secondary)]">
-            05 / Contact
-          </span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white font-display mt-3 mb-4 tracking-tight">
-            Get In Touch
-          </h2>
-          <p className="text-gray-400 text-sm md:text-base leading-relaxed">
+          05 / Contact
+        </motion.p>
+
+        <motion.div
+          className="mt-4 grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-16"
+          initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: reduceMotion ? 0 : 0.5, delay: 0.05 }}
+        >
+          <h2 className="display text-h2 text-ink">Get In Touch</h2>
+          <p className="max-w-[34rem] text-lead leading-[1.6] text-muted lg:justify-self-end">
             Open for collaboration, opportunities, and conversations.
             Let&apos;s create something great together.
           </p>
-          <div className="flex items-center gap-2 mt-4 text-xs md:text-sm text-gray-500">
-            <MapPin size={13} className="text-[var(--color-accent-secondary)]" />
-            <span>Malang, Indonesia</span>
-          </div>
         </motion.div>
 
-        {/* Form + Sidebar */}
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-          {/* Form */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.7 }}
-            className="relative rounded-2xl bg-[var(--color-bg-tertiary)] border border-white/6 p-5 md:p-8 md:p-10 hover:border-white/10 transition-all duration-300"
-          >
-            <div className="relative z-10">
-              <h3 className="text-[9px] md:text-[10px] font-mono uppercase tracking-widest text-[var(--color-accent-secondary)] mb-1">
-                Send a Message
-              </h3>
-              <p className="text-base md:text-lg font-bold text-white mb-6 md:mb-8 font-display">
-                Tell me about your project
-              </p>
+        <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+          <div>
+            <p className="flex items-center gap-2 font-mono text-[13px] text-muted">
+              <MapPin size={13} aria-hidden="true" />
+              <span>Malang, Indonesia</span>
+            </p>
 
-              {submitted ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="flex flex-col items-center justify-center py-20 text-center gap-5"
-                >
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#E8DCC4]/10">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#E8DCC4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-xl font-bold text-white mb-1">Message sent!</p>
-                    <p className="text-gray-400 text-sm">
-                      Thank you for reaching out. I&apos;ll get back to you soon.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setSubmitted(false);
-                      setFormState({ name: "", email: "", message: "" });
-                    }}
-                    className="text-sm text-[var(--color-accent-secondary)] hover:underline font-semibold mt-2"
-                  >
-                    Send another message
-                  </button>
-                </motion.div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[9px] md:text-[10px] text-gray-500 uppercase tracking-wider font-semibold mb-1">
-                        Name
-                      </label>
-                      <input
-                        type="text"
-                        name="name"
-                        required
-                        value={formState.name}
-                        onChange={handleChange}
-                        placeholder="Your name"
-                        className="w-full px-3 py-2.5 md:px-4 md:py-3 bg-white/[0.02] border border-white/6 rounded-xl text-white placeholder-gray-600 text-xs md:text-sm focus:outline-none focus:border-[var(--color-accent)]/50 focus:bg-white/[0.04] transition-all"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[9px] md:text-[10px] text-gray-500 uppercase tracking-wider font-semibold mb-1">
-                        Email
-                      </label>
-                      <input
-                        type="email"
-                        name="email"
-                        required
-                        value={formState.email}
-                        onChange={handleChange}
-                        placeholder="you@example.com"
-                        className="w-full px-3 py-2.5 md:px-4 md:py-3 bg-white/[0.02] border border-white/6 rounded-xl text-white placeholder-gray-600 text-xs md:text-sm focus:outline-none focus:border-[var(--color-accent)]/50 focus:bg-white/[0.04] transition-all"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-[9px] md:text-[10px] text-gray-500 uppercase tracking-wider font-semibold mb-1">
-                      Message
-                    </label>
-                    <textarea
-                      name="message"
-                      required
-                      rows={4}
-                      value={formState.message}
-                      onChange={handleChange}
-                      placeholder="Tell me about your project, ask a question, or just say hello..."
-                      className="w-full px-3 py-2.5 md:px-4 md:py-3 bg-white/[0.02] border border-white/6 rounded-xl text-white placeholder-gray-600 text-xs md:text-sm focus:outline-none focus:border-[var(--color-accent)]/50 focus:bg-white/[0.04] transition-all resize-none"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E8DCC4] px-4 py-3 text-xs font-semibold text-[#1F3D2B] transition-colors duration-300 hover:bg-white disabled:opacity-50 md:px-5 md:text-sm"
-                  >
-                    <Send size={16} />
-                    {isLoading ? "Sending..." : "Send Message"}
-                  </button>
-                </form>
-              )}
-            </div>
-          </motion.div>
-
-          {/* Sidebar */}
-          <div className="space-y-5">
-            <motion.div
-              variants={container}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, margin: "-60px" }}
-              className="space-y-4"
-            >
+            <ul className="mt-6">
               {socials.map((social) => {
                 const IconComponent = social.icon;
+
                 return (
-                  <motion.a
-                    key={social.label}
-                    href={social.href}
-                    target={
-                      social.href.startsWith("http") ? "_blank" : "_self"
-                    }
-                    rel={
-                      social.href.startsWith("http")
-                        ? "noopener noreferrer"
-                        : undefined
-                    }
-                    variants={item}
-                    whileHover={{ x: 5 }}
-                    className="group flex items-center gap-4 p-4 rounded-xl bg-[var(--color-bg-tertiary)] border border-white/6 hover:border-white/10 transition-all duration-300"
-                  >
-                    <div
-                      className="flex shrink-0 items-center justify-center rounded-lg bg-[#E8DCC4] p-2.5"
+                  <li key={social.label}>
+                    <a
+                      href={social.href}
+                      target={
+                        social.href.startsWith("http") ? "_blank" : "_self"
+                      }
+                      rel={
+                        social.href.startsWith("http")
+                          ? "noopener noreferrer"
+                          : undefined
+                      }
+                      className="group flex items-center gap-4 border-t border-line py-4 transition-colors last:border-b"
                     >
-                      <IconComponent size={18} className="text-[#1F3D2B]" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">
-                        {social.label}
-                      </p>
-                      <p className="text-sm font-medium text-white truncate">
-                        {social.value}
-                      </p>
-                    </div>
-                    <ArrowUpRight
-                      size={14}
-                      className="text-gray-600 group-hover:text-[var(--color-accent)] group-hover:translate-x-1 group-hover:-translate-y-1 transition-all flex-shrink-0"
-                    />
-                  </motion.a>
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-sm bg-surface text-ink transition-colors group-hover:bg-ink group-hover:text-paper">
+                        <IconComponent size={15} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="label block">{social.label}</span>
+                        <span className="mt-0.5 block truncate text-[0.9375rem] font-medium text-ink">
+                          {social.value}
+                        </span>
+                      </span>
+                      <ArrowUpRight
+                        size={15}
+                        aria-hidden="true"
+                        className="shrink-0 text-muted transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
+                      />
+                    </a>
+                  </li>
                 );
               })}
-            </motion.div>
+            </ul>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="grid grid-cols-2 gap-3"
-            >
-              <div className="rounded-xl bg-[var(--color-bg-tertiary)] border border-white/6 p-4 text-center hover:border-white/10 transition-all duration-300">
-                <p className="text-xl font-bold text-white font-display">
+            <div className="mt-8 flex gap-10">
+              <div>
+                <p className="display text-stat leading-none text-ink">
                   <AnimatedCounter target={6} suffix="+" />
                 </p>
-                <p className="text-[10px] text-gray-500 uppercase tracking-wider mt-1">
-                  Projects Done
-                </p>
+                <p className="label mt-2">Projects Done</p>
               </div>
-              <div className="rounded-xl bg-[var(--color-bg-tertiary)] border border-white/6 p-4 text-center hover:border-white/10 transition-all duration-300">
-                <p className="text-xl font-bold text-white font-display">
+              <div>
+                <p className="display text-stat leading-none text-ink">
                   <AnimatedCounter target={7} suffix="+" />
                 </p>
-                <p className="text-[10px] text-gray-500 uppercase tracking-wider mt-1">
-                  Certificates
-                </p>
+                <p className="label mt-2">Certificates</p>
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="rounded-xl border border-[#E8DCC4]/15 bg-[#E8DCC4]/5 p-5"
-            >
-              <div className="mb-4">
-                <p className="text-[10px] font-mono uppercase tracking-widest text-[var(--color-accent)] mb-1">
-                  Open to Work
-                </p>
-                <p className="text-base font-bold text-white font-display">
-                  Let&apos;s Collaborate
-                </p>
-                <p className="text-xs text-gray-400 mt-1.5 leading-relaxed">
-                  Open to new projects, freelance, or full-time roles.
-                </p>
-              </div>
-              <div className="flex gap-2">
+            <div className="mt-10 rounded-lg bg-surface p-5 sm:p-6">
+              <p className="label">Open to Work</p>
+              <p className="display mt-2 text-[1.375rem] leading-tight text-ink">
+                Let&apos;s Collaborate
+              </p>
+              <p className="mt-2 max-w-[26rem] text-[0.9375rem] leading-[1.65] text-muted">
+                Open to new projects, freelance, or full-time roles.
+              </p>
+              <div className="mt-5 flex flex-col gap-2 sm:flex-row">
                 <a
                   href="mailto:ghabrielsagala@gmail.com"
-                  className="flex min-h-11 flex-1 items-center justify-center rounded-lg bg-[#E8DCC4] px-4 py-2.5 text-center text-sm font-semibold text-[#1F3D2B] transition-colors hover:bg-white"
+                  className="btn btn--primary flex-1"
                 >
                   Email Me
                 </a>
@@ -305,12 +167,115 @@ export default function Contact() {
                   href="/CV.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 px-4 py-2.5 border border-[var(--color-accent)]/20 text-[var(--color-accent)] text-sm font-semibold rounded-lg hover:bg-[var(--color-accent)]/10 transition-all text-center"
+                  className="btn btn--tonal flex-1"
                 >
                   Resume
                 </a>
               </div>
-            </motion.div>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-line bg-surface p-5 sm:p-8">
+            <p className="label">Send a Message</p>
+            <h3 className="display mt-2 text-[1.375rem] leading-tight text-ink">
+              Tell me about your project
+            </h3>
+
+            {submitted ? (
+              <div className="enter-up flex flex-col items-start gap-5 py-16">
+                <span className="flex size-12 items-center justify-center rounded-sm bg-ink text-paper">
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+                <div>
+                  <p className="display text-[1.375rem] leading-tight text-ink">
+                    Message sent!
+                  </p>
+                  <p className="mt-2 max-w-[28rem] text-[0.9375rem] leading-relaxed text-muted">
+                    Thank you for reaching out. I&apos;ll get back to you soon.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setFormState({ name: "", email: "", message: "" });
+                  }}
+                  className="link min-h-11 font-mono text-[13px] font-normal"
+                >
+                  Send another message
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="contact-name" className={labelClass}>
+                      Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      name="name"
+                      required
+                      value={formState.name}
+                      onChange={handleChange}
+                      placeholder="Your name"
+                      className={fieldClass}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="contact-email" className={labelClass}>
+                      Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      name="email"
+                      required
+                      value={formState.email}
+                      onChange={handleChange}
+                      placeholder="you@example.com"
+                      className={fieldClass}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="contact-message" className={labelClass}>
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    required
+                    rows={5}
+                    value={formState.message}
+                    onChange={handleChange}
+                    placeholder="Tell me about your project, ask a question, or just say hello..."
+                    className={`${fieldClass} resize-none`}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="btn btn--primary w-full disabled:opacity-50"
+                >
+                  <Send size={15} aria-hidden="true" />
+                  {isLoading ? "Sending..." : "Send Message"}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </div>

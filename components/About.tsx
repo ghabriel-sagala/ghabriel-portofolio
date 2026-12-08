@@ -1,11 +1,12 @@
 "use client";
-
 import Image from "next/image";
-import { motion } from "framer-motion";
 import AnimatedCounter from "./AnimatedCounter";
+import { motion } from "framer-motion";
+import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
+import { Zap, Cpu, Cloud, PenTool, Search } from "lucide-react";
 
 const toolkit = [
-  { name: "Figma" },
+  { name: "Figma", icon: "🎨" },
   { name: "VS Code" },
   { name: "C++" },
   { name: "JavaScript" },
@@ -24,154 +25,218 @@ const stats = [
 ];
 
 const services = [
-  { title: "Rapid Prototyping", desc: "Pengujian ide sebelum ke produksi" },
-  { title: "API & Hardware", desc: "Integrasi sistem web dan IoT" },
-  { title: "Cloud-Ready", desc: "Solusi siap deploy modern" },
-  { title: "System Arch", desc: "Perancangan arsitektur terstruktur" },
-  { title: "Design System", desc: "Komponen konsisten & polished" },
+  { title: "Rapid Prototyping", desc: "Pengujian ide sebelum ke produksi", icon: Search },
+  { title: "API & Hardware", desc: "Integrasi sistem web dan IoT", icon: Cloud },
+  { title: "Cloud-Ready", desc: "Solusi siap deploy modern", icon: Cloud },
+  { title: "System Arch", desc: "Perancangan arsitektur terstruktur", icon: Cloud },
+  { title: "Design System", desc: "Komponen konsisten & polished", icon: PenTool }
 ];
 
 export default function About() {
+  const reduceMotion = useReducedMotionPreference();
   return (
-    <div className="w-full space-y-12 md:space-y-20 py-16 md:py-24">
-      {/* Section header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-60px" }}
-        transition={{ duration: 0.6 }}
-        className="max-w-3xl mx-auto px-4"
-      >
-        <span className="text-xs font-mono uppercase tracking-[0.3em] text-[var(--color-accent-secondary)]">
-          02 / About
-        </span>
-        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white font-display mt-3 mb-2 tracking-tight">
-          About Me
-        </h2>
-        <p className="text-gray-400 mt-4 text-sm md:text-base leading-relaxed max-w-xl text-center md:text-left">
-          Software engineer with a modern, quality-first approach, backed by
-          hands-on IoT experience and strong technical fundamentals.
-        </p>
-      </motion.div>
-
-      {/* Profile + Services grid */}
-      <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-        {/* Profile card */}
-        <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
+    <section id="about" className="relative py-20 sm:py-24 lg:py-32">
+      <div className="shell">
+        <motion.p
+          className="label"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.7 }}
-          className="relative rounded-2xl bg-[var(--color-bg-tertiary)] border border-white/6 p-5 md:p-8 overflow-hidden"
+          transition={{ duration: reduceMotion ? 0 : 0.5 }}
         >
-          <div className="relative flex items-start gap-4 md:gap-5">
-            <div className="relative w-14 h-14 md:w-20 md:h-20 rounded-2xl overflow-hidden ring-1 ring-white/10 flex-shrink-0">
+          02 / About
+        </motion.p>
+
+        <motion.div
+          className="mt-4 grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-16"
+          initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: reduceMotion ? 0 : 0.5, delay: 0.05 }}
+        >
+          <h2 className="display text-h2 text-ink">About Me</h2>
+          <p className="max-w-[34rem] text-jakarta text-lead leading-relaxed text-ink/50 lg:justify-self-end">
+            Software engineer with a modern, quality-first approach, backed by
+            hands-on IoT experience and strong technical fundamentals.
+          </p>
+        </motion.div>
+
+        <motion.div
+          className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20"
+          initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: reduceMotion ? 0 : 0.5, delay: 0.1 }}
+        >
+          {/* Profile photo with editorial frame */}
+          <div className="relative flex flex-col">
+            {/* Photo with gradient border & glass card */}
+            <div className="relative">
+              <motion.div
+                className="photo-frame aspect-[4/5]"
+                initial={reduceMotion ? false : { opacity: 0, scale: 0.95 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: reduceMotion ? 0 : 0.5, delay: 0.15 }}
+              >
                 <Image
-                src="/profile.jpg"
-                alt="Ghabriel Theo Petra Sagala"
-                fill
-                sizes="(max-width: 640px) 56px, 80px"
-                className="object-cover"
+                  src="/profile.jpg"
+                  alt="Ghabriel Theo Petra Sagala"
+                  fill
+                  sizes="(max-width: 640px) 90vw, (max-width: 1024px) 420px, 480px"
+                  className="object-cover object-[50%_15%]"
+                />
+                {/* Gradient border overlay */}
+                <div className="photo-border-gradient" />
+              </motion.div>
+
+              {/* Subtle glow behind photo */}
+              <div
+                className="absolute -bottom-4 -right-4 h-32 w-32 rounded-full bg-emerald/10 blur-3xl"
+                aria-hidden="true"
               />
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-[9px] md:text-[10px] font-mono uppercase tracking-widest text-[var(--color-accent-secondary)] mb-1">
-                About Me
-              </p>
-              <h3 className="text-base md:text-xl font-bold text-white font-display leading-tight">
-                Ghabriel Theo Petra Sagala
-              </h3>
-              <p className="text-[11px] md:text-sm text-[var(--color-accent)] font-medium mb-2 md:mb-3">
-                Software Engineer & IT Enthusiast
-              </p>
-              <p className="text-gray-400 text-xs md:text-sm leading-relaxed">
-                I build efficient, interactive software, from intuitive UIs to
-                hardware automation and resilient system architectures.
-              </p>
+
+            {/* Stats grid with enhanced styling */}
+            <div className="mt-8 flex gap-5">
+              {stats.map((stat) => (
+                <motion.div
+                  key={stat.label}
+                  className="flex-1 rounded-lg bg-surface/50 p-4 border border-line/50"
+                  initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.97 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: reduceMotion ? 0 : 0.4, delay: 0.15 }}
+                  whileHover={reduceMotion ? undefined : { y: -4 }}
+                >
+                  <p className="display text-stat leading-none text-ink">
+                    <AnimatedCounter target={stat.target} suffix={stat.suffix} />
+                  </p>
+                  <p className="mt-2 label">{stat.label}</p>
+                </motion.div>
+              ))}
             </div>
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-3 md:gap-4 mt-6 md:mt-8 pt-4 md:pt-6 border-t border-white/6">
-            {stats.map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.1 }}
-                className="text-center"
-              >
-                <p className="text-xl md:text-2xl font-bold text-white font-display">
-                  <AnimatedCounter target={stat.target} suffix={stat.suffix} />
-                </p>
-                <p className="text-[9px] md:text-[10px] text-gray-500 uppercase tracking-wider mt-1">
-                  {stat.label}
-                </p>
-              </motion.div>
-            ))}
+          {/* About content */}
+          <div className="flex flex-col">
+            <motion.p
+              className="label"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: reduceMotion ? 0 : 0.3, delay: 0.2 }}
+            >
+              About Me
+            </motion.p>
+
+            <motion.h3
+              className="display mt-3 text-[1.75rem] leading-[1.15] text-ink sm:text-[2rem]"
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: reduceMotion ? 0 : 0.4, delay: 0.22 }}
+            >
+              Ghabriel Theo Petra Sagala
+            </motion.h3>
+
+            <motion.p
+              className="mt-2 font-mono text-[12px] text-ink/40 tracking-wide"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: reduceMotion ? 0 : 0.3, delay: 0.25 }}
+            >
+              Software Engineer &amp; IT Enthusiast
+            </motion.p>
+
+            <motion.p
+              className="mt-5 text-jakarta leading-[1.75] text-ink/50"
+              style={{ maxWidth: "38rem" }}
+              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: reduceMotion ? 0 : 0.4, delay: 0.28 }}
+            >
+              I build efficient, interactive software — from intuitive UIs to
+              hardware automation and resilient system architectures.
+            </motion.p>
+
+            {/* Services list */}
+            <motion.div
+              className="mt-10"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: reduceMotion ? 0 : 0.3, delay: 0.32 }}
+            >
+              <p className="label">What I Do</p>
+              <ul className="mt-4 flex flex-col gap-0">
+                {services.map((service, index) => (
+                  <motion.li
+                    key={service.title}
+                    className="group flex gap-4 border-t border-line py-4 last:border-b last:pb-0 sm:gap-6"
+                    initial={reduceMotion ? false : { opacity: 0, y: 6, scale: 0.97 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: true, margin: "-60px" }}
+                    transition={{ duration: reduceMotion ? 0 : 0.35, delay: 0.35 + index * 0.05 }}
+                    whileHover={reduceMotion ? undefined : { y: -2 }}
+                  >
+                    <service.icon
+                      size={18}
+                      className="shrink-0 text-ink/20 group-hover:text-emerald/70 transition-colors duration-200"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-[1.0625rem] font-medium leading-snug text-ink">
+                        {service.title}
+                      </span>
+                      <span className="mt-1 text-jakarta text-[0.9375rem] leading-relaxed text-ink/40">
+                        {service.desc}
+                      </span>
+                    </span>
+                  </motion.li>
+                ))}
+              </ul>
+            </motion.div>
           </div>
         </motion.div>
 
-        {/* Services */}
+        {/* Toolkit pills */}
         <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          className="mt-16"
+          initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          className="rounded-2xl bg-[var(--color-bg-tertiary)] border border-white/6 p-8"
+          transition={{ duration: reduceMotion ? 0 : 0.4, delay: 0.4 }}
         >
-          <p className="text-[10px] font-mono uppercase tracking-widest text-[var(--color-accent-secondary)] mb-6">
-            What I Do
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {services.map((s, i) => (
-              <motion.div
-                key={s.title}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.06 }}
-                whileHover={{ y: -3 }}
-                className="group p-4 rounded-xl bg-white/[0.02] border border-white/[0.04] hover:border-white/10 hover:bg-white/[0.04] transition-all cursor-default"
+          <p className="label">Toolkit · Tools I Use</p>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {toolkit.map((tool, index) => (
+              <motion.li
+                key={tool.name}
+                className="group relative rounded-sm border border-line/60 bg-surface/30 px-3 py-2 font-mono text-[12px] text-ink/50 transition-colors duration-200 hover:border-emerald/40 hover:bg-surface/50 hover:text-emerald"
+                initial={reduceMotion ? false : { opacity: 0, y: 4, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: reduceMotion ? 0 : 0.3, delay: 0.42 + index * 0.02 }}
+                whileHover={reduceMotion ? undefined : { y: -2, scale: 1.02 }}
               >
-                <p className="text-sm font-semibold text-white font-display">{s.title}</p>
-                <p className="text-xs text-gray-500 mt-1 leading-relaxed">{s.desc}</p>
-              </motion.div>
+                {tool.icon ? (
+                  <span aria-hidden="true" className="mr-2">{tool.icon}</span>
+                ) : null}
+                {tool.name}
+                {/* Hover tooltip */}
+                <span
+                  className="absolute -top-8 left-1/2 -translate-x-1/2 rounded-sm bg-surface px-2 py-1 font-mono text-[10px] text-ink/70 opacity-0 transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap"
+                >
+                  {tool.name}
+                </span>
+              </motion.li>
             ))}
-          </div>
+          </ul>
         </motion.div>
       </div>
-
-      {/* Toolkit */}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-60px" }}
-        transition={{ duration: 0.6, delay: 0.1 }}
-        className="rounded-2xl bg-[var(--color-bg-tertiary)] border border-white/6 p-8"
-      >
-        <p className="text-[9px] md:text-[10px] font-mono uppercase tracking-widest text-[var(--color-accent-secondary)] mb-4 md:mb-6 text-center">
-          Toolkit · Tools I Use
-        </p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {toolkit.map((tool, i) => (
-            <motion.div
-              key={tool.name}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.35, delay: i * 0.04 }}
-              whileHover={{ scale: 1.05, y: -2 }}
-              className="group flex items-center gap-1.5 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-white/[0.03] border border-white/6 hover:border-white/10 hover:bg-white/[0.05] transition-all cursor-default"
-            >
-              <span className="text-xs md:text-sm font-medium text-gray-300 font-display leading-tight">
-                {tool.name}
-              </span>
-            </motion.div>
-          ))}
-        </div>
-      </motion.div>
-    </div>
+    </section>
   );
 }

@@ -2,18 +2,18 @@
 
 import Image from "next/image";
 import { useCallback, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 import { ArrowUpRight, FileText } from "lucide-react";
 import CertificateModal, { type Certificate } from "./CertificateModal";
-import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 
 interface CertificatesProps {
   certificates: Certificate[];
 }
 
 export default function Certificates({ certificates }: CertificatesProps) {
-  const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
   const reduceMotion = useReducedMotionPreference();
+  const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
   const currentIndex = selectedCert
     ? certificates.findIndex((certificate) => certificate.id === selectedCert.id)
     : -1;
@@ -34,61 +34,74 @@ export default function Certificates({ certificates }: CertificatesProps) {
   const closeModal = useCallback(() => setSelectedCert(null), []);
 
   return (
-    <section className="relative py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        <motion.header
-          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+    <section className="py-20 sm:py-24 lg:py-32">
+      <div className="shell">
+        <motion.p
+          className="label"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: reduceMotion ? 0 : 0.45 }}
-          className="mb-9 max-w-3xl"
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: reduceMotion ? 0 : 0.5 }}
         >
-          <p className="font-mono text-xs text-secondary">CERTIFICATES</p>
-          <h2 className="mt-3 font-display text-4xl font-medium tracking-tight text-white sm:text-5xl">
-            Learning, documented.
-          </h2>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-text-secondary sm:text-base">
+          04 / CERTIFICATES
+        </motion.p>
+
+        <motion.div
+          className="mt-4 grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-16"
+          initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: reduceMotion ? 0 : 0.5, delay: 0.05 }}
+        >
+          <h2 className="display text-h2 text-ink">Learning, documented.</h2>
+          <p className="max-w-[34rem] text-lead leading-[1.6] text-muted lg:justify-self-end">
             Select an image to view the certificate at full size, or open a PDF
             certificate directly.
           </p>
-        </motion.header>
+        </motion.div>
 
         {certificates.length === 0 ? (
-          <p className="border-t border-white/15 py-6 text-sm text-text-secondary">
+          <p className="mt-10 border-t border-line pt-6 text-[0.9375rem] text-muted">
             No certificates have been added yet.
           </p>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:mt-12 xl:grid-cols-3">
             {certificates.map((certificate, index) => (
               <motion.article
                 key={certificate.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.4,
-                  delay: reduceMotion ? 0 : Math.min(index * 0.04, 0.16),
-                }}
-                className="min-w-0 overflow-hidden rounded-xl border border-white/12 bg-bg-secondary"
+                className="min-w-0"
+                initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: reduceMotion ? 0 : 0.35, delay: 0.1 + index * 0.05 }}
+                whileHover={reduceMotion ? undefined : { y: -4 }}
               >
                 {certificate.image ? (
                   <button
                     type="button"
                     onClick={() => setSelectedCert(certificate)}
                     aria-label={`View full-size certificate: ${certificate.title}`}
-                    className="group relative block aspect-[16/10] w-full overflow-hidden bg-neutral text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-primary"
+                    className="group block w-full text-left"
                   >
-                    <Image
-                      src={certificate.image}
-                      alt=""
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1279px) 50vw, 33vw"
-                      loading="lazy"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.025]"
-                    />
-                    <span className="absolute inset-x-0 bottom-0 flex min-h-11 items-center justify-between bg-gradient-to-t from-[#1F3D2B]/90 to-transparent px-4 pt-5 font-mono text-[10px] text-white">
+                    <span className="block overflow-hidden rounded-sm border border-line bg-surface transition-colors group-hover:border-line-strong">
+                      <span className="relative block aspect-[4/3] w-full overflow-hidden">
+                        <Image
+                          src={certificate.image}
+                          alt=""
+                          fill
+                          sizes="(max-width: 640px) 92vw, (max-width: 1279px) 50vw, 33vw"
+                          loading="lazy"
+                          className="object-cover transition-transform duration-[600ms] ease-out group-hover:scale-[1.025]"
+                        />
+                      </span>
+                    </span>
+                    <span className="mt-3 flex items-center justify-between gap-3 font-mono text-[13px] text-muted transition-colors group-hover:text-ink">
                       View full-size image
-                      <ArrowUpRight size={16} aria-hidden="true" />
+                      <ArrowUpRight
+                        size={15}
+                        aria-hidden="true"
+                        className="transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      />
                     </span>
                   </button>
                 ) : certificate.pdf ? (
@@ -97,29 +110,35 @@ export default function Certificates({ certificates }: CertificatesProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Open PDF certificate: ${certificate.title}`}
-                    className="group flex aspect-[16/10] min-h-11 items-center justify-center gap-3 border-b border-white/10 bg-white/[0.025] text-sm text-text-secondary transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-primary"
+                    className="group flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-sm border border-line bg-surface text-[13px] text-muted transition-colors hover:border-line-strong hover:text-ink"
                   >
-                    <FileText size={22} aria-hidden="true" />
-                    Open PDF certificate
-                    <ArrowUpRight size={15} aria-hidden="true" />
+                    <FileText size={20} aria-hidden="true" />
+                    <span className="flex items-center gap-1.5 font-mono">
+                      Open PDF certificate
+                      <ArrowUpRight
+                        size={14}
+                        aria-hidden="true"
+                        className="transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      />
+                    </span>
                   </a>
                 ) : (
-                  <div className="flex aspect-[16/10] items-center justify-center border-b border-white/10 bg-white/[0.025] text-sm text-text-muted">
+                  <div className="flex aspect-[4/3] w-full items-center justify-center rounded-sm border border-line bg-surface font-mono text-[13px] text-muted">
                     Preview unavailable
                   </div>
                 )}
 
-                <div className="p-5 sm:p-6">
-                  <h3 className="font-display text-lg font-medium leading-snug text-white">
+                <div className="mt-4">
+                  <h3 className="text-[1.0625rem] font-medium leading-snug text-ink">
                     {certificate.title}
                   </h3>
-                  <p className="mt-2 text-sm text-text-secondary">
+                  <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted">
                     {certificate.org}
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-text-muted">
+                  <p className="mt-1 font-mono text-[12px] text-muted">
                     {certificate.date}
                   </p>
-                  <p className="mt-4 text-sm leading-6 text-text-secondary">
+                  <p className="mt-3 text-[0.9375rem] leading-[1.65] text-muted">
                     {certificate.description}
                   </p>
                 </div>

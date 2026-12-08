@@ -1,15 +1,9 @@
 "use client";
 
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from "framer-motion";
-import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 import { Menu, X } from "lucide-react";
-import { useEffect, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 
 const navLinks = [
   { name: "Home", href: "#hero" },
@@ -18,72 +12,19 @@ const navLinks = [
   { name: "Certificates", href: "#sertifikat" },
 ];
 
-function MagneticHireLink({ onClick }: { onClick?: () => void }) {
-  const [desktopMotion, setDesktopMotion] = useState(false);
+export default function Navbar() {
   const reduceMotion = useReducedMotionPreference();
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const x = useSpring(pointerX, { stiffness: 340, damping: 24, mass: 0.35 });
-  const y = useSpring(pointerY, { stiffness: 340, damping: 24, mass: 0.35 });
-  const rotateX = useTransform(y, [-7, 7], [1.4, -1.4]);
-  const rotateY = useTransform(x, [-7, 7], [-1.4, 1.4]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("hero");
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const media = window.matchMedia(
-      "(min-width: 1024px) and (hover: hover) and (pointer: fine)",
-    );
-    const updatePointerMode = () => setDesktopMotion(media.matches);
-
-    updatePointerMode();
-    media.addEventListener("change", updatePointerMode);
-    return () => media.removeEventListener("change", updatePointerMode);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  const handlePointerMove = (event: PointerEvent<HTMLAnchorElement>) => {
-    if (!desktopMotion || reduceMotion || event.pointerType !== "mouse") return;
-
-    const bounds = event.currentTarget.getBoundingClientRect();
-    pointerX.set(
-      Math.max(-7, Math.min(7, (event.clientX - bounds.left - bounds.width / 2) * 0.16)),
-    );
-    pointerY.set(
-      Math.max(-7, Math.min(7, (event.clientY - bounds.top - bounds.height / 2) * 0.2)),
-    );
-  };
-
-  const resetPointer = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-  };
-
-  return (
-    <motion.a
-      href="mailto:ghabrielsagala@gmail.com"
-      onClick={onClick}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={resetPointer}
-      style={
-        reduceMotion
-          ? undefined
-          : { x, y, rotateX, rotateY, transformPerspective: 600 }
-      }
-      className="group relative inline-flex min-h-11 items-center justify-center overflow-hidden rounded-sm border border-[#E8DCC4]/65 bg-[#E8DCC4] px-5 py-2.5 font-display text-sm font-semibold text-[#1F3D2B] transition-colors duration-200 hover:border-white hover:bg-white active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8DCC4]"
-    >
-      <span
-        aria-hidden="true"
-        className="absolute inset-y-0 left-0 w-px bg-[#1F3D2B]/20 transition-opacity group-hover:opacity-0"
-      />
-      Hire Me
-    </motion.a>
-  );
-}
-
-export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("hero");
-  const [hoveredLink, setHoveredLink] = useState<string | null>(null);
-  const reduceMotion = useReducedMotionPreference();
-  const activeIndicator = hoveredLink ?? activeSection;
 
   useEffect(() => {
     const observedSections = navLinks
@@ -102,7 +43,7 @@ export default function Navbar() {
         const currentSection = visibleSections[0]?.target.id;
         if (currentSection) setActiveSection(currentSection);
       },
-      { rootMargin: "-24% 0px -64% 0px", threshold: 0 },
+      { rootMargin: "-20% 0px -70% 0px", threshold: 0 },
     );
 
     observedSections.forEach((section) => observer.observe(section));
@@ -126,115 +67,109 @@ export default function Navbar() {
     };
   }, [isOpen]);
 
-  useEffect(() => {
-    const closeMenuOnNavigation = () => setIsOpen(false);
-    window.addEventListener("hashchange", closeMenuOnNavigation);
-    return () => window.removeEventListener("hashchange", closeMenuOnNavigation);
-  }, []);
+  const springTransition = reduceMotion
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 380, damping: 30 };
 
-  const closeMenu = () => setIsOpen(false);
+  const containerVariants = {
+    hidden: {},
+    show: {
+      transition: {
+        staggerChildren: reduceMotion ? 0 : 0.06,
+        delayChildren: reduceMotion ? 0 : 0.05,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: reduceMotion ? 0 : 12 },
+    show: { opacity: 1, y: 0, transition: { duration: reduceMotion ? 0 : 0.3, ease: "easeOut" as const } },
+  };
 
   return (
-    <header className="sticky top-0 z-50 w-full">
-      <nav
+    <header
+      ref={headerRef}
+      className="fixed top-4 inset-x-0 z-50 mx-auto max-w-5xl px-4"
+    >
+      <motion.nav
         aria-label="Primary navigation"
-        className="relative w-full border-b border-[#E8DCC4]/25 bg-[linear-gradient(110deg,rgba(23,56,39,0.94),rgba(31,61,43,0.94),rgba(41,82,56,0.92))] backdrop-blur-[18px] backdrop-saturate-125"
+        initial={false}
+        animate={{
+          paddingTop: scrolled ? 8 : 10,
+          paddingBottom: scrolled ? 8 : 10,
+        }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className={`flex items-center justify-between gap-3 rounded-full border bg-[#070D0B]/75 px-4 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.6)] sm:px-5 ${
+          scrolled
+            ? "border-emerald-400/35 bg-[#070D0B]/85"
+            : "border-emerald-500/20"
+        }`}
       >
-        <div className="mx-auto flex min-h-16 w-full max-w-[90rem] items-center justify-between gap-3 px-3 py-2.5 sm:min-h-[4.5rem] sm:gap-5 sm:px-6 lg:px-10">
-          <a
-            href="#hero"
-            className="group flex min-h-11 min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8DCC4] sm:gap-3"
-            aria-label="Ghabriel Theo P. S. home"
-          >
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#E8DCC4]/55 font-display text-sm font-bold text-[#E8DCC4] transition-colors group-hover:border-white group-hover:text-white sm:h-10 sm:w-10"
-            >
-              G.
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate font-display text-xs font-bold leading-tight text-[#E8DCC4] sm:text-base">
-                Ghabriel Theo P. S.
-              </span>
-              <span className="mt-1 block font-mono text-[8px] leading-tight text-[#E8DCC4]/80 sm:text-[9px]">
-                Software Engineer
-              </span>
-            </span>
-          </a>
+        {/* Bespoke typographic wordmark */}
+        <a
+          href="#hero"
+          className="group flex min-w-0 items-center gap-1.5"
+          aria-label="Ghabriel Theo P. S. home"
+        >
+          <span className="font-display text-[1.0625rem] font-semibold leading-none tracking-[-0.03em] text-zinc-100 transition-colors group-hover:text-white sm:text-[1.125rem]">
+            Ghabriel Theo
+          </span>
+          <span className="font-mono text-[10px] font-medium tracking-[0.18em] text-emerald-400/80 transition-colors group-hover:text-emerald-300">
+            /
+          </span>
+          <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400 md:inline">
+            Malang, ID
+          </span>
+        </a>
 
-          <ul
-            className="hidden items-center gap-1 lg:flex"
-            onPointerLeave={() => setHoveredLink(null)}
-            onBlurCapture={(event) => {
-              if (
-                !(event.relatedTarget instanceof Node) ||
-                !event.currentTarget.contains(event.relatedTarget)
-              ) {
-                setHoveredLink(null);
-              }
-            }}
-          >
-            {navLinks.map((link) => {
-              const isActive = activeSection === link.href.slice(1);
-              const showIndicator = activeIndicator === link.href.slice(1);
-
-              return (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    aria-current={isActive ? "location" : undefined}
-                    onPointerEnter={() => setHoveredLink(link.href.slice(1))}
-                    onFocus={() => setHoveredLink(link.href.slice(1))}
-                    className={`relative isolate inline-flex min-h-11 items-center rounded-sm px-3 font-mono text-[11px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8DCC4] ${
-                      isActive || hoveredLink === link.href.slice(1)
-                        ? "text-[#E8DCC4]"
-                        : "text-[#E8DCC4]/80 hover:text-white"
+        {/* Desktop nav with sliding active pill */}
+        <ul className="hidden items-center gap-1 md:flex">
+          {navLinks.map((link) => {
+            const isActive = activeSection === link.href.slice(1);
+            return (
+              <li key={link.href} className="relative">
+                <a
+                  href={link.href}
+                  aria-current={isActive ? "location" : undefined}
+                  onClick={() => setIsOpen(false)}
+                  className="relative inline-flex min-h-9 items-center rounded-full px-4 py-1.5 text-sm font-medium transition-colors"
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeNavPill"
+                      className="absolute inset-0 rounded-full bg-emerald-500/15 border border-emerald-400/30"
+                      transition={springTransition}
+                    />
+                  )}
+                  <span
+                    className={`relative z-10 ${
+                      isActive
+                        ? "text-emerald-300"
+                        : "text-ink/60 hover:text-ink"
                     }`}
                   >
-                    {showIndicator && (
-                      <motion.span
-                        layoutId="navbar-active-surface"
-                        aria-hidden="true"
-                        transition={
-                          reduceMotion
-                            ? { duration: 0 }
-                            : {
-                                type: "spring",
-                                stiffness: 460,
-                                damping: 34,
-                                mass: 0.7,
-                              }
-                        }
-                        className="absolute inset-1 -z-10 rounded-sm bg-[#E8DCC4]/[0.08]"
-                      />
-                    )}
                     {link.name}
-                    {showIndicator && (
-                      <motion.span
-                        layoutId="navbar-active-rule"
-                        aria-hidden="true"
-                        transition={
-                          reduceMotion
-                            ? { duration: 0 }
-                            : {
-                                type: "spring",
-                                stiffness: 540,
-                                damping: 38,
-                                mass: 0.65,
-                              }
-                        }
-                        className="absolute inset-x-3 bottom-1 h-px bg-[#E8DCC4]"
-                      />
-                    )}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
 
-          <div className="hidden shrink-0 lg:block">
-            <MagneticHireLink />
-          </div>
+        {/* CTA + mobile toggle */}
+        <div className="flex shrink-0 items-center gap-2">
+          <motion.a
+            href="mailto:ghabrielsagala@gmail.com"
+            whileHover={reduceMotion ? undefined : { scale: 1.05 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+            className="group relative hidden overflow-hidden rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-2 text-sm font-semibold text-zinc-950 shadow-[0_0_0_0_rgba(16,185,129,0)] transition-shadow hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] sm:inline-flex"
+          >
+            <span className="relative z-10">Hire Me</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+            />
+          </motion.a>
 
           <button
             type="button"
@@ -242,81 +177,89 @@ export default function Navbar() {
             aria-label={isOpen ? "Close menu" : "Open menu"}
             aria-expanded={isOpen}
             aria-controls={isOpen ? "mobile-navigation" : undefined}
-            className="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#E8DCC4]/45 text-[#E8DCC4] transition-colors hover:border-white hover:text-white active:bg-[#E8DCC4]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8DCC4] lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-emerald-500/20 bg-[#070D0B]/60 text-ink transition-colors hover:border-emerald-400/40 md:hidden"
           >
-            {isOpen ? (
-              <X size={19} aria-hidden="true" />
-            ) : (
-              <Menu size={19} aria-hidden="true" />
-            )}
+            <span className="relative block h-4 w-5" aria-hidden="true">
+              <motion.span
+                className="absolute left-0 top-0 h-0.5 w-5 rounded-full bg-current"
+                animate={
+                  isOpen
+                    ? { top: 7, rotate: 45 }
+                    : { top: 0, rotate: 0 }
+                }
+                transition={{ duration: 0.25, ease: "easeOut" }}
+              />
+              <motion.span
+                className="absolute left-0 top-[7px] h-0.5 w-5 rounded-full bg-current"
+                animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
+                transition={{ duration: 0.2 }}
+              />
+              <motion.span
+                className="absolute left-0 top-[14px] h-0.5 w-5 rounded-full bg-current"
+                animate={
+                  isOpen
+                    ? { top: 7, rotate: -45 }
+                    : { top: 14, rotate: 0 }
+                }
+                transition={{ duration: 0.25, ease: "easeOut" }}
+              />
+            </span>
           </button>
         </div>
+      </motion.nav>
 
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#E8DCC4]/70 to-transparent"
-        />
-      </nav>
-
-      <AnimatePresence initial={false}>
+      {/* Mobile drawer */}
+      <AnimatePresence>
         {isOpen && (
           <motion.div
             id="mobile-navigation"
-            initial={
-              reduceMotion
-                ? false
-                : { height: 0, opacity: 0, clipPath: "inset(0 0 100% 0)" }
-            }
-            animate={{ height: "auto", opacity: 1, clipPath: "inset(0 0 0% 0)" }}
-            exit={
-              reduceMotion
-                ? { height: 0, opacity: 0 }
-                : { height: 0, opacity: 0, clipPath: "inset(0 0 100% 0)" }
-            }
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : {
-                    height: { type: "spring", stiffness: 340, damping: 34 },
-                    opacity: { duration: 0.16 },
-                    clipPath: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-                  }
-            }
-            className="overflow-hidden border-b border-[#E8DCC4]/20 bg-[#1F3D2B] lg:hidden"
+            initial={{ opacity: 0, y: reduceMotion ? 0 : -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }}
+            transition={{ duration: reduceMotion ? 0 : 0.25, ease: "easeOut" }}
+            className="absolute inset-x-4 top-full mt-3 overflow-hidden rounded-2xl border border-emerald-500/20 bg-[#070D0B]/90 p-4 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.6)] md:hidden"
           >
-            <ul className="grid gap-1 px-3 py-3 sm:px-6 lg:px-10">
-              {navLinks.map((link) => {
+            <motion.ul
+              variants={containerVariants}
+              initial="hidden"
+              animate="show"
+              className="flex flex-col gap-1"
+            >
+              {navLinks.map((link, index) => {
                 const isActive = activeSection === link.href.slice(1);
-
                 return (
-                  <li key={link.href}>
+                  <motion.li key={link.href} variants={itemVariants}>
                     <a
                       href={link.href}
-                      onClick={closeMenu}
+                      onClick={() => setIsOpen(false)}
                       aria-current={isActive ? "location" : undefined}
-                      className={`flex min-h-11 items-center justify-between border-l-2 px-4 font-mono text-xs transition-colors hover:text-white active:bg-[#E8DCC4]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E8DCC4] ${
+                      className={`flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors ${
                         isActive
-                          ? "border-[#E8DCC4] text-[#E8DCC4]"
-                          : "border-transparent text-[#E8DCC4]/80"
+                          ? "bg-emerald-500/10 text-emerald-300"
+                          : "text-ink/70 hover:bg-white/5 hover:text-ink"
                       }`}
                     >
+                      <span className="font-mono text-xs text-muted">
+                        0{index + 1}
+                      </span>
                       {link.name}
-                      {isActive && (
-                        <span className="text-[9px] uppercase tracking-[0.12em] text-[#E8DCC4]">
-                          Current
-                        </span>
-                      )}
                     </a>
-                  </li>
+                  </motion.li>
                 );
               })}
-            </ul>
+            </motion.ul>
 
-            <div className="flex items-center justify-between gap-4 border-t border-[#E8DCC4]/15 px-4 py-4 sm:px-6 lg:px-10">
-              <span className="font-mono text-[10px] text-[#E8DCC4]/80">
+            <div className="mt-3 border-t border-emerald-500/15 pt-3">
+              <a
+                href="mailto:ghabrielsagala@gmail.com"
+                onClick={() => setIsOpen(false)}
+                className="flex w-full items-center justify-center rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-2.5 text-sm font-semibold text-zinc-950"
+              >
+                Hire Me
+              </a>
+              <p className="mt-2 text-center font-mono text-[10px] uppercase tracking-wider text-muted">
                 Malang, Indonesia
-              </span>
-              <MagneticHireLink onClick={closeMenu} />
+              </p>
             </div>
           </motion.div>
         )}

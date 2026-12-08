@@ -1,8 +1,7 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
-import { Star, Users, GitFork, ExternalLink } from "lucide-react";
-import { useState, useEffect } from "react";
+import { ExternalLink, GitFork, Star, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import GitHubContributions from "@/components/GitHubContributions";
 
 interface GitHubUser {
@@ -95,17 +94,15 @@ export default function GitHubProfileCard() {
 
   if (loading && !user) {
     return (
-      <section className="relative py-20 scroll-mt-20" id="github-card">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
-          <div className="flex items-center justify-center py-16">
-            <div className="flex items-center gap-3 text-gray-500">
-              <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-              <span className="text-sm font-mono">Loading GitHub data...</span>
-            </div>
-          </div>
+      <section className="py-20 sm:py-24" id="github-card">
+        <div className="shell">
+          <p className="flex items-center gap-3 font-mono text-[13px] text-muted">
+            <span
+              aria-hidden="true"
+              className="size-3.5 animate-spin rounded-full border border-line-strong border-t-ink"
+            />
+            Loading GitHub data...
+          </p>
         </div>
       </section>
     );
@@ -113,14 +110,10 @@ export default function GitHubProfileCard() {
 
   if (error && !user) {
     return (
-      <section className="relative py-20 scroll-mt-20" id="github-card">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
-          <div className="flex items-center justify-center py-16">
-            <div className="text-center">
-              <GitHubIcon size={48} className="text-gray-600 mx-auto mb-4 opacity-50" />
-              <p className="text-gray-500 text-sm">{error}</p>
-            </div>
-          </div>
+      <section className="py-20 sm:py-24" id="github-card">
+        <div className="shell">
+          <GitHubIcon size={24} className="text-muted" />
+          <p className="mt-3 font-mono text-[13px] text-muted">{error}</p>
         </div>
       </section>
     );
@@ -129,210 +122,143 @@ export default function GitHubProfileCard() {
   if (!user) return null;
 
   return (
-    <section className="relative py-20 scroll-mt-20" id="github-card">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6 }}
-          className="grid min-w-0 grid-cols-1 items-start gap-8 lg:grid-cols-[0.85fr_1.15fr]"
-        >
-          {/* LEFT: Developer ID Card */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.5 }}
-            className="relative group"
-          >
-            {/* Card glow effect */}
-            <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-[var(--color-accent)]/20 via-transparent to-[var(--color-accent-secondary)]/20 opacity-70 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
+    <section className="py-20 sm:py-24 lg:py-32" id="github-card">
+      <div className="shell">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+          <div>
+            <p className="flex items-center gap-2 font-mono text-[13px] text-muted">
+              <GitHubIcon size={14} />
+              GITHUB PROFILE
+            </p>
 
-            <div className="relative rounded-2xl bg-[var(--color-bg-tertiary)] border border-white/25 p-6 transition-all duration-300 hover:border-white/45">
-              {/* Header bar with gradient accent */}
-              <div className="absolute left-0 right-0 top-0 h-px bg-[#E8DCC4]/60" />
-
-              {/* Profile header */}
-              <div className="flex items-start gap-5 mb-6">
-                {/* Avatar with ring */}
-                <div className="relative flex-shrink-0">
-                  <div className="w-20 h-20 rounded-2xl overflow-hidden ring-2 ring-[var(--color-accent)]/30 group-hover:ring-[var(--color-accent)]/60 transition-all duration-300">
-                    <img
-                      src={user.avatar_url}
-                      alt={user.login}
-                      className="w-full h-full object-cover"
-                      width={80}
-                      height={80}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <GitHubIcon size={14} className="text-[var(--color-accent)]" />
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--color-accent-secondary)]">
-                      GITHUB PROFILE
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold text-white font-display truncate">
-                    {user.name || user.login}
-                  </h3>
-                  <p className="text-xs text-gray-400 mt-1 line-clamp-2">
-                    {user.bio || "Fullstack Developer & IT Enthusiast"}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mt-3">
-                    <span className="px-2 py-0.5 text-[10px] font-mono bg-white/5 border border-white/10 text-gray-400 rounded-full">
-                      @{user.login}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Link button */}
-                <a
-                  href={user.html_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border border-white/35 bg-white/5 text-[#E8DCC4] transition-colors duration-300 hover:border-white hover:bg-white/10 group/link"
-                  aria-label="View GitHub profile"
-                >
-                  <ExternalLink
-                    size={18}
-                    className="group-hover/link:-translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform"
-                  />
-                </a>
+            <div className="mt-5 flex items-start gap-4">
+              <span className="size-16 shrink-0 overflow-hidden rounded-sm border border-line bg-surface">
+                <img
+                  src={user.avatar_url}
+                  alt={user.login}
+                  className="size-full object-cover"
+                  width={64}
+                  height={64}
+                />
+              </span>
+              <div className="min-w-0">
+                <h2 className="display truncate text-[1.75rem] leading-tight text-ink">
+                  {user.name || user.login}
+                </h2>
+                <p className="mt-1 font-mono text-[13px] text-muted">
+                  @{user.login}
+                </p>
               </div>
+            </div>
 
-              {/* Stats grid, 2x2 */}
-              <div className="grid grid-cols-2 gap-3 mb-6">
-                <div className="group/stat rounded-xl bg-white/[0.02] border border-white/5 p-4 hover:border-white/10 transition-all">
-                  <div className="flex items-center gap-2 text-[10px] text-gray-500 uppercase tracking-wider mb-2">
-                    <Star size={11} className="text-[var(--color-accent)]" />
-                    <span>PUBLIC REPOS</span>
-                  </div>
-                  <p className="text-2xl font-bold text-white font-display">
-                    {user.public_repos}
-                  </p>
-                </div>
+            <p className="mt-4 max-w-[28rem] text-[0.9375rem] leading-[1.65] text-muted">
+              {user.bio || "Fullstack Developer & IT Enthusiast"}
+            </p>
 
-                <div className="group/stat rounded-xl bg-white/[0.02] border border-white/5 p-4 hover:border-white/10 transition-all">
-                  <div className="flex items-center gap-2 text-[10px] text-gray-500 uppercase tracking-wider mb-2">
-                    <Users size={11} className="text-[var(--color-accent-secondary)]" />
-                    <span>FOLLOWERS</span>
-                  </div>
-                  <p className="text-2xl font-bold text-white font-display">
-                    {user.followers}
-                  </p>
-                </div>
-
-                <div className="group/stat rounded-xl bg-white/[0.02] border border-white/5 p-4 hover:border-white/10 transition-all">
-                  <div className="flex items-center gap-2 text-[10px] text-gray-500 uppercase tracking-wider mb-2">
-                    <GitFork size={11} className="text-gray-500" />
-                    <span>FOLLOWING</span>
-                  </div>
-                  <p className="text-2xl font-bold text-white font-display">
-                    {user.following}
-                  </p>
-                </div>
+            <dl className="mt-7 grid grid-cols-3 gap-4">
+              <div>
+                <dt className="label flex items-center gap-1.5">
+                  <Star size={11} aria-hidden="true" />
+                  PUBLIC REPOS
+                </dt>
+                <dd className="display mt-2 text-[1.625rem] leading-none text-ink">
+                  {user.public_repos}
+                </dd>
               </div>
+              <div>
+                <dt className="label flex items-center gap-1.5">
+                  <Users size={11} aria-hidden="true" />
+                  FOLLOWERS
+                </dt>
+                <dd className="display mt-2 text-[1.625rem] leading-none text-ink">
+                  {user.followers}
+                </dd>
+              </div>
+              <div>
+                <dt className="label flex items-center gap-1.5">
+                  <GitFork size={11} aria-hidden="true" />
+                  FOLLOWING
+                </dt>
+                <dd className="display mt-2 text-[1.625rem] leading-none text-ink">
+                  {user.following}
+                </dd>
+              </div>
+            </dl>
 
-              {/* Call to action */}
+            <a
+              href={user.html_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn--primary mt-8 w-full sm:w-auto"
+            >
+              <GitHubIcon size={15} />
+              View GitHub Profile
+            </a>
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex items-baseline justify-between gap-4">
+              <h3 className="display text-[1.375rem] leading-tight text-ink">
+                Open Source Projects
+              </h3>
               <a
-                href={user.html_url}
+                href={`https://github.com/${username}?tab=repositories`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E8DCC4] px-4 py-3 text-sm font-semibold text-[#1F3D2B] transition-colors duration-300 hover:bg-white"
+                className="flex min-h-11 items-center gap-1.5 font-mono text-[13px] text-muted transition-colors hover:text-ink"
               >
-                <GitHubIcon size={16} />
-                View GitHub Profile
+                View all
+                <ExternalLink size={11} aria-hidden="true" />
               </a>
             </div>
-          </motion.div>
 
-          {/* RIGHT: Repositories */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="min-w-0 space-y-6"
-          >
-            {/* Top repos preview */}
-            <div className="relative group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-[var(--color-accent)]/10 via-transparent to-[var(--color-accent-secondary)]/10 rounded-2xl blur-xl opacity-50 group-hover:opacity-80 transition-opacity duration-500" />
-
-              <div className="relative rounded-2xl bg-[var(--color-bg-tertiary)] border border-white/6 p-6 hover:border-white/10 transition-all duration-300">
-                <div className="flex items-center justify-between mb-4">
-                  <h4 className="text-sm font-bold text-white font-display">
-                    Open Source Projects
-                  </h4>
-                  <a
-                    href={`https://github.com/${username}?tab=repositories`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-h-11 items-center gap-1 text-xs font-medium text-[var(--color-accent-secondary)] transition-colors hover:text-white"
-                  >
-                    View all
-                    <ExternalLink size={10} />
-                  </a>
-                </div>
-
-                {/* Repo list */}
-                <AnimatePresence mode="popLayout">
-                  {repos.map((repo, i) => (
-                    <motion.a
-                      key={repo.id}
-                      href={repo.html_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open ${repo.name} repository`}
-                      initial={{ opacity: 0, x: 10 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.3, delay: 0.1 + i * 0.05 }}
-                      className="group/repo flex items-start gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/10 hover:bg-white/[0.03] transition-all duration-200 cursor-pointer"
-                    >
-                      <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover/repo:bg-[var(--color-accent)]/10 group-hover/repo:border-[var(--color-accent)]/20 transition-all">
-                        <GitHubIcon
-                          size={14}
-                          className="text-gray-400 group-hover/repo:text-white transition-colors"
+            <div>
+              {repos.map((repo) => (
+                <a
+                  key={repo.id}
+                  href={repo.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open ${repo.name} repository`}
+                  className="group flex items-start gap-4 border-t border-line py-4"
+                >
+                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-sm bg-surface text-muted transition-colors group-hover:bg-ink group-hover:text-paper">
+                    <GitHubIcon size={14} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[0.9375rem] font-medium text-ink transition-colors group-hover:text-deep">
+                      {repo.name}
+                    </span>
+                    <span className="mt-1 block truncate text-[13px] text-muted">
+                      {repo.description || "No description"}
+                    </span>
+                    <span className="mt-2 flex items-center gap-3">
+                      {repo.language && (
+                        <span className="font-mono text-[12px] text-muted">
+                          {repo.language}
+                        </span>
+                      )}
+                      <span className="flex items-center gap-1 font-mono text-[12px] text-muted">
+                        <Star
+                          size={10}
+                          aria-hidden="true"
+                          className="fill-ink text-ink"
                         />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-white font-display group-hover/repo:text-[var(--color-accent)] transition-colors truncate">
-                          {repo.name}
-                        </p>
-                        <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">
-                          {repo.description || "No description"}
-                        </p>
-                        <div className="flex items-center gap-2 mt-1.5">
-                          {repo.language && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 border border-white/5 text-gray-400">
-                              {repo.language}
-                            </span>
-                          )}
-                          <span className="text-[10px] text-gray-600 flex items-center gap-1">
-                            <Star
-                              size={8}
-                              className="fill-[var(--color-accent)] text-[var(--color-accent)]"
-                            />
-                            {repo.stargazers_count} stars
-                          </span>
-                        </div>
-                      </div>
-                    </motion.a>
-                  ))}
-                </AnimatePresence>
+                        {repo.stargazers_count} stars
+                      </span>
+                    </span>
+                  </span>
+                </a>
+              ))}
 
-                {repos.length === 0 && (
-                  <p className="py-4 text-sm text-text-secondary">
-                    No public repositories found.
-                  </p>
-                )}
-              </div>
+              {repos.length === 0 && (
+                <p className="border-t border-line py-4 text-[0.9375rem] text-muted">
+                  No public repositories found.
+                </p>
+              )}
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
         <GitHubContributions />
       </div>

@@ -1,4 +1,6 @@
 import Hero from "@/components/Hero";
+import WelcomePreloader from "@/components/WelcomePreloader";
+import FeaturedProject from "@/components/FeaturedProject";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 import Skills from "@/components/Skills";
@@ -27,7 +29,8 @@ const organisasiData = [
     subtitle: "HMPSTI Universitas Brawijaya",
     period: "Feb 2026 - Des 2026",
     fullDesc:
-      "Memegang mandat kepemimpinan di jajaran inti eksekutif untuk merancang kerangka pemantauan organisasi. Mengoordinasikan kinerja tim BPH dan divisi secara langsung. Bertanggung jawab penuh dalam mengaudit akuntabilitas internal serta menyukseskan program krusial.",
+      "Memegang mandat kepemimpinan di jajaran Badan Pengurus Inti untuk merancang kerangka pemantauan organisasi. Mengoordinasikan kinerja tim BPH dan Staff Departemen secara langsung. Bertanggung jawab penuh dalam mengaudit akuntabilitas internal serta menyukseskan program krusial.",
+    status: "Demisioner · Desember 2026",
   },
   {
     id: "org2",
@@ -218,48 +221,48 @@ const sertifikatData = [
 export default function Home() {
   return (
     <>
+      {/* WELCOME PRELOADER */}
+      <WelcomePreloader />
+
       {/* HERO */}
       <Hero />
 
+      {/* FEATURED PROJECT SHOWCASE */}
+      <FeaturedProject />
+
       {/* ABOUT */}
-      <section
-        id="about"
-        className="border-t border-white/6 scroll-mt-20"
-      >
+      <section id="about">
         <About />
       </section>
 
       {/* SKILLS */}
-      <div id="skills" className="scroll-mt-20">
+      <div id="skills">
         <Skills />
       </div>
 
       {/* EXPERIENCE & TIMELINE */}
-      <div id="pengalaman" className="scroll-mt-20">
+      <div id="pengalaman">
         <Timeline title="Experience" items={pengalamanData} />
         <Timeline title="Organization & Leadership" items={organisasiData} />
       </div>
 
       {/* PROJECTS */}
-      <div id="projects" className="scroll-mt-20">
+      <div id="projects">
         <ProjectShowcase projects={proyekData} />
       </div>
 
       {/* CERTIFICATES */}
-      <div id="sertifikat" className="scroll-mt-20">
+      <div id="sertifikat">
         <Certificates certificates={sertifikatData} />
       </div>
 
       {/* CONTACT */}
-      <section
-        id="contact"
-        className="scroll-mt-20"
-      >
+      <section id="contact">
         <Contact />
       </section>
 
       {/* GITHUB PROFILE CARD */}
-      <div id="github" className="scroll-mt-20">
+      <div id="github">
         <GitHubProfileCard />
       </div>
     </>
