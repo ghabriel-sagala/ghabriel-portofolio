@@ -8,6 +8,8 @@ export interface GitHubContributionDay {
 
 export interface GitHubContributions {
   total: number;
+  activeDays: number;
+  latestDate: string;
   contributions: GitHubContributionDay[];
 }
 
@@ -42,36 +44,82 @@ function isContributionDay(value: unknown): value is GitHubContributionDay {
   );
 }
 
+function isFiniteNonNegativeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+/**
+ * Normalizes both the jogruber payload shape (`{ total: { lastYear }, contributions }`)
+ * and the GraphQL-derived payload (`{ total, activeDays, latestDate, contributions }`).
+ */
 export function normalizeGitHubContributions(
   value: unknown,
 ): GitHubContributions | null {
-  if (
-    !isRecord(value) ||
-    !isRecord(value.total) ||
-    typeof value.total.lastYear !== "number" ||
-    !Number.isInteger(value.total.lastYear) ||
-    value.total.lastYear < 0 ||
-    !Array.isArray(value.contributions) ||
-    !value.contributions.every(isContributionDay)
-  ) {
-    return null;
+  if (!isRecord(value)) return null;
+
+  let total: number | null = null;
+  let activeDays: number | null = null;
+  let latestDate: string | null = null;
+
+  if (isFiniteNonNegativeInteger(value.total)) {
+    total = value.total;
+  } else if (isRecord(value.total) && isFiniteNonNegativeInteger(value.total.lastYear)) {
+    total = value.total.lastYear;
   }
 
-  return {
-    total: value.total.lastYear,
-    contributions: value.contributions,
-  };
+  if (isFiniteNonNegativeInteger(value.activeDays)) {
+    activeDays = value.activeDays;
+  }
+
+  if (isDate(value.latestDate)) {
+    latestDate = value.latestDate;
+  }
+
+  if (!Array.isArray(value.contributions)) return null;
+
+  const contributions = value.contributions
+    .map((day) => {
+      if (isContributionDay(day)) return day;
+
+      // Tolerate raw calendar days without a level.
+      if (isRecord(day) && isDate(day.date) && isFiniteNonNegativeInteger(day.count)) {
+        const count = day.count;
+        return { date: day.date, count, level: levelFor(count) };
+      }
+      return null;
+    })
+    .filter((day): day is GitHubContributionDay => day !== null);
+
+  if (contributions.length === 0) return null;
+
+  if (total === null) {
+    total = contributions.reduce((sum, day) => sum + day.count, 0);
+  }
+
+  if (activeDays === null) {
+    activeDays = contributions.filter((day) => day.count > 0).length;
+  }
+
+  if (latestDate === null) {
+    latestDate = contributions.reduce(
+      (latest, day) => (day.date > latest ? day.date : latest),
+      contributions[0]?.date ?? "",
+    );
+  }
+
+  return { total, activeDays, latestDate, contributions };
 }
 
 export function isGitHubContributions(
   value: unknown,
 ): value is GitHubContributions {
-  return (
-    isRecord(value) &&
-    typeof value.total === "number" &&
-    Number.isInteger(value.total) &&
-    value.total >= 0 &&
-    Array.isArray(value.contributions) &&
-    value.contributions.every(isContributionDay)
-  );
+  return normalizeGitHubContributions(value) !== null;
+}
+
+function levelFor(count: number): ContributionLevel {
+  if (count === 0) return 0;
+  if (count <= 1) return 1;
+  if (count <= 3) return 2;
+  if (count <= 7) return 3;
+  return 4;
 }

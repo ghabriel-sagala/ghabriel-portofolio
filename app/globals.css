@@ -16,6 +16,18 @@
   --color-line-strong: rgba(237, 237, 239, 0.22);
   --color-line-on-deep: rgba(237, 237, 239, 0.15);
 
+  /* Optional surface/palette used by Hero spotlight and banner */
+  --color-obsidian-2: #0A0F0D;
+  /* Translucent dark glass surface (~85–90% opacity) */
+  --color-glass-surface: rgba(11, 18, 15, 0.86);
+  --color-glass-border: rgba(16, 185, 129, 0.2);
+  --color-obsidian-hero-left: #050807;
+  --color-obsidian-hero-right: #0A1410;
+  --color-emerald-deep-banner: #065F46;
+  --color-emerald-banner: #00D67D;
+  --color-mint-highlight: #34D399;
+  --color-headline-inherit: #F3F4F6;
+
   /* Emerald accent gradient stops — multi-stop system */
   --color-emerald: #059669;
   --color-emerald-soft: #10B981;

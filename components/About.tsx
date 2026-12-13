@@ -48,20 +48,6 @@ export default function About() {
         </motion.p>
 
         <motion.div
-          className="mt-4 grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-16"
-          initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: reduceMotion ? 0 : 0.5, delay: 0.05 }}
-        >
-          <h2 className="display text-h2 text-ink">About Me</h2>
-          <p className="max-w-[34rem] text-jakarta text-lead leading-relaxed text-ink/50 lg:justify-self-end">
-            Software engineer with a modern, quality-first approach, backed by
-            hands-on IoT experience and strong technical fundamentals.
-          </p>
-        </motion.div>
-
-        <motion.div
           className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20"
           initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.97 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -150,13 +136,32 @@ export default function About() {
               Software Engineer &amp; IT Enthusiast
             </motion.p>
 
+            {/* Professional Summary */}
+            <motion.p
+              className="mt-5 text-sm sm:text-[15px] leading-relaxed text-gray-300 max-w-xl"
+              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: reduceMotion ? 0 : 0.45, delay: 0.28 }}
+            >
+              Information Technology student (D3) at Universitas Brawijaya focusing on
+              backend and full-stack web development with Laravel, React.js, Next.js,
+              and MySQL. Currently working as a Software Engineer Intern (Backend
+              Developer) at Dinas Komunikasi dan Informatika Kota Malang, re-engineering
+              the Malang Mbois public service application into a responsive cross-device
+              web platform with real-time CCTV mapping and public API integrations.
+              Experienced in relational database design, MVC architecture, RESTful APIs,
+              and hardware-software IoT prototypes, complemented by leadership experience
+              coordinating large-scale campus programs and student quality standards.
+            </motion.p>
+
             <motion.p
               className="mt-5 text-jakarta leading-[1.75] text-ink/50"
               style={{ maxWidth: "38rem" }}
               initial={reduceMotion ? false : { opacity: 0, y: 6 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: reduceMotion ? 0 : 0.4, delay: 0.28 }}
+              transition={{ duration: reduceMotion ? 0 : 0.4, delay: 0.32 }}
             >
               I build efficient, interactive software — from intuitive UIs to
               hardware automation and resilient system architectures.

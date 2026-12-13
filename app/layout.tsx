@@ -8,6 +8,9 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { BackgroundEffects } from "@/components/BackgroundEffects";
+import GitHubProfileCard from "@/components/GitHubProfileCard";
+
+
 
 const syne = Syne({
   subsets: ["latin"],

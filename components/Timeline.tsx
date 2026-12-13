@@ -5,14 +5,15 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 
-interface TimelineItem {
-  id: string;
-  title: string;
-  subtitle: string;
-  period: string;
-  shortDesc?: string;
-  fullDesc: string;
-  status?: string;
+interface TimelineItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  period: string;
+  shortDesc?: string;
+  fullDesc: string;
+  status?: string;
+  bullets?: string[];
 }
 
 interface TimelineProps {
@@ -97,12 +98,21 @@ export default function Timeline({ items, title }: TimelineProps) {
                       </span>
                     )}
 
-                    <div id={detailsId} aria-live="polite">
-                      {isExpanded && (
-                        <p className="enter-up mt-3 max-w-[46rem] text-[0.9375rem] leading-[1.7] text-muted">
-                          {item.fullDesc}
-                        </p>
-                      )}
+                    <div id={detailsId} aria-live="polite">
+                      {isExpanded && (
+                        <div className="mt-3 space-y-3">
+                          <p className="enter-up max-w-[46rem] text-[0.9375rem] leading-[1.7] text-muted">
+                            {item.fullDesc}
+                          </p>
+                          {item.bullets && (
+                            <ul className="list-disc pl-5 text-[0.9375rem] leading-[1.7] text-muted">
+                              {item.bullets.map((bullet, index) => (
+                                <li key={index}>{bullet}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <button

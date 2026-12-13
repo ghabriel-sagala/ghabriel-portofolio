@@ -14,11 +14,17 @@ import GitHubProfileCard from "@/components/GitHubProfileCard";
 const pengalamanData = [
   {
     id: "exp1",
-    title: "Software Engineer Intern",
-    subtitle: "Dinas Komunikasi dan Informatika Kota Malang",
-    period: "Agu 2026 - Sekarang",
+    title: "Software Engineer Intern (Backend Developer)",
+    subtitle: "Dinas Komunikasi dan Informatika Kota Malang — Applications & Informatics Division",
+    period: "Aug 2026 – Feb 2027",
     fullDesc:
-      "Mengembangkan platform web 'Malang Mbois' dengan merekreasi aplikasi berbasis seluler menjadi versi web yang lebih terintegrasi dan responsif. Membangun fitur peta interaktif berbasis LeafletJS untuk mengagregasi dan memantau seluruh tayangan CCTV publik di Kota Malang secara real-time dalam satu portal web terpusat.",
+      `Re-engineered \"Malang Mbois\", a municipal public service application previously exclusive to Android, into a responsive Laravel web platform accessible across desktop, tablet, and mobile devices.`,
+    bullets: [
+      `Re-engineered \"Malang Mbois\", a municipal public service application previously exclusive to Android, into a responsive Laravel web platform accessible across desktop, tablet, and mobile devices.`,
+      `Designed a normalized MySQL database schema and relational models using Eloquent ORM to power core public service modules, including user authentication, service directories, and real-time CCTV mapping via Leaflet.js.`,
+      `Built modular backend features, RESTful API endpoints, and public API integrations following MVC architecture, integrated with a clean, responsive web interface.`,
+      `Collaborated within an Agile workflow under the guidance of two field supervisors, maintaining structured daily progress logbooks and delivering features on schedule.`,
+    ],
   },
 ];
 
@@ -66,11 +72,11 @@ const organisasiData = [
   },
   {
     id: "org6",
-    title: "Staf Magang HRD Terbaik",
+    title: "Staf Magang Pengembangan Sumber Daya Manusia Terbaik",
     subtitle: "BEM Fakultas Vokasi Universitas Brawijaya",
     period: "Okt 2024 - Des 2024",
     fullDesc:
-      'Dianugerahi penghargaan "Staf Magang Terbaik" atas kinerja luar biasa pada inisiatif SDM. Berperan aktif menyusun kurikulum pengembangan kompetensi kepemimpinan mahasiswa dan secara komprehensif membantu pelaksanaan orientasi staf.',
+      'Dianugerahi penghargaan "Staf Magang Terbaik" atas kinerja luar biasa pada inisiatif SDM. Berperan aktif melakukan pengembangan kepemimpinan mahasiswa dan secara komprehensif membantu pelaksanaan program PSDM.',
   },
 ];
 
@@ -226,9 +232,6 @@ export default function Home() {
 
       {/* HERO */}
       <Hero />
-
-      {/* FEATURED PROJECT SHOWCASE */}
-      <FeaturedProject />
 
       {/* ABOUT */}
       <section id="about">
