@@ -91,7 +91,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-type="software" data-radius="soft" data-buttons="arrow" data-motion="on">
+    <html lang="en" data-type="software" data-radius="soft" data-buttons="arrow" data-motion="on" data-effects="on">
       <head>
         <link rel="canonical" href="https://ghabriel-portofolio.vercel.app" />
         <meta name="site-kind" content="software" />
@@ -108,6 +108,7 @@ export default function RootLayout({
         </div>
         <Navbar />
         <BackgroundEffects reducedMotion={false} />
+        <div id="spotlight-cursor-host" className="pointer-events-none fixed inset-0 z-[999]" aria-hidden="true" />
         <main className="relative w-full flex-1 overflow-x-clip bg-obsidian text-ink">
           {children}
         </main>

@@ -4,10 +4,16 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
+import { useEffectsPref } from "@/lib/effects-control";
+import BeforeAfterSplit from "./BeforeAfterSplit";
+import SpotlightCursor from "./SpotlightCursor";
+import { useRef } from "react";
 
 /* Dedicated full-width Featured Project Showcase (Malang Mbois). */
 export default function FeaturedProject() {
   const reduceMotion = useReducedMotionPreference();
+  const { kind: effectsOn } = useEffectsPref();
+  const spotRef = useRef<{ x: number; y: number }>({ x: -9999, y: -9999 });
 
   return (
     <section
@@ -59,24 +65,51 @@ export default function FeaturedProject() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: reduceMotion ? 0 : 0.7, delay: 0.1, ease: "easeOut" }}
             >
-              <div className="relative aspect-[16/10]">
-                <Image
-                  src="/Malang-Mbois.png"
-                  alt="Malang Mbois - integrated web portal for real-time CCTV monitoring across Malang city"
-                  fill
-                  preload
-                  sizes="(max-width: 1024px) 100vw, 640px"
-                  className="object-cover"
+              {effectsOn ? (
+                <BeforeAfterSplit
+                  afterSrc="/Malang-Mbois.png"
+                  afterAlt="Malang Mbois - integrated web portal for real-time CCTV monitoring across Malang city"
+                  beforeLabel="Wireframe"
+                  afterLabel="UI"
+                  className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-emerald-500/20 bg-black/40"
+                  caption=
+                    <span className="font-mono text-[11px] text-ink/60">
+                      Scaffold-first layout → responsive web portal with CCTV mapping
+                    </span>
+                  title=
+                    <motion.h3
+                      className="display text-2xl text-ink"
+                      initial={false}
+                      animate={reduceMotion ? undefined : { y: 0 }}
+                      transition={{ duration: 0.45, delay: 0.1 }}
+                    >
+                      Malang Mbois
+                    </motion.h3>
+                  tags=
+                    <span className="font-mono text-[11px] text-ink/70">
+                      Web Development · Live portal
+                    </span>
                 />
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(to top, rgba(5, 8, 7, 0.55) 0%, transparent 45%)",
-                  }}
-                  aria-hidden="true"
-                />
-              </div>
+              ) : (
+                <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
+                  <Image
+                    src="/Malang-Mbois.png"
+                    alt="Malang Mbois - integrated web portal for real-time CCTV monitoring across Malang city"
+                    fill
+                    preload
+                    sizes="(max-width: 1024px) 100vw, 640px"
+                    className="object-cover"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(to top, rgba(5, 8, 7, 0.55) 0%, transparent 45%)",
+                    }}
+                    aria-hidden="true"
+                  />
+                </div>
+              )}
               <div className="flex items-center gap-3 border-t border-line px-5 py-4">
                 <span className="font-mono text-[11px] text-ink/50">Web Development</span>
                 <span className="h-px flex-1 bg-line" />

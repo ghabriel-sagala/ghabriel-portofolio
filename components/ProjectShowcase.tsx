@@ -5,12 +5,15 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   X,
-  ExternalLink,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useEffectsPref } from "@/lib/effects-control";
+import LiquidRippleWrapper from "./LiquidRippleWrapper";
+import InfiniteZoomBridge from "./InfiniteZoomBridge";
+
 
 interface Project {
   id: string | number;
@@ -28,12 +31,14 @@ export default function ProjectShowcase({
   projects: Project[];
 }) {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [liquidActive, setLiquidActive] = useState(false);
   const [activeFilter, setActiveFilter] = useState("All");
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const portalRoot =
     typeof document === "undefined" ? null : document.body;
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotion() ?? false;
+  const { kind: effectsOn } = useEffectsPref();
 
   // Unique categories
   const categories = [
@@ -180,14 +185,20 @@ export default function ProjectShowcase({
                       index % 3 === 0 ? "aspect-[4/3]" : "aspect-[16/10]"
                     }`}
                   >
-                      <Image
-                        src={project.image}
-                        alt=""
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                        loading="lazy"
-                      />
+                      <LiquidRippleWrapper
+                        active={liquidActive && effectsOn === "on"}
+                        onTap={() => setLiquidActive(true)}
+                        onLeave={() => setLiquidActive(false)}
+                      >
+                        <Image
+                          src={project.image}
+                          alt={project.title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                          loading="lazy"
+                        />
+                      </LiquidRippleWrapper>
                     </div>
 
                   <div className="flex min-h-52 flex-col p-5 sm:p-6">
@@ -293,27 +304,12 @@ export default function ProjectShowcase({
               )}
 
               <div className="relative bg-black/60">
-                {/* Clicking the image opens the full resolution file in a new tab */}
-                <a
-                  href={selectedProject.image}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Open ${selectedProject.title} image in a new tab`}
-                  className="group/image relative block h-56 w-full overflow-hidden bg-neutral md:h-80"
-                >
-                  <Image
-                    src={selectedProject.image}
-                    alt={selectedProject.title}
-                    fill
-                    sizes="90vw"
-                    className="object-contain"
-                  />
-                  <span className="absolute bottom-3 right-3 z-10 inline-flex min-h-11 items-center gap-1.5 rounded-md border border-white/40 bg-neutral/90 px-3 text-[11px] font-medium text-white">
-                    <ExternalLink size={12} />
-                    Open full size
-                  </span>
-                </a>
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg-secondary)] via-transparent to-transparent pointer-events-none" />
+                {/* Infinite Zoom bridge: stepwise scale + opacity as HRD inks 'explore' -> detail. */}
+                <InfiniteZoomBridge
+                  project={selectedProject}
+                  onClose={() => setSelectedProject(null)}
+                  reduceMotion={reduceMotion}
+                />
                 <button
                   ref={closeButtonRef}
                   type="button"

@@ -1,52 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
-// Color tokens from globals.css
-const OBSIDIAN = "#050807";
 const EMERALD = "#059669";
-const EMERALD_SOFT = "#10B981";
-const EMERALD_BRIGHT = "#34D399";
-const DEEP_SLATE = "#0F172A";
-const JADE = "#065F46";
-const SURFACE = "#18181B";
+const orbs = [
+  { x: 14, y: 24, size: 1.2, opacity: 0.15, duration: 18, driftX: 14, driftY: -9 },
+  { x: 32, y: 76, size: 1.5, opacity: 0.19, duration: 20, driftX: -11, driftY: 12 },
+  { x: 53, y: 38, size: 0.9, opacity: 0.13, duration: 22, driftX: 9, driftY: 14 },
+  { x: 71, y: 69, size: 1.7, opacity: 0.17, duration: 24, driftX: -14, driftY: -8 },
+  { x: 86, y: 31, size: 1.1, opacity: 0.14, duration: 19, driftX: 12, driftY: 10 },
+  { x: 43, y: 88, size: 1.3, opacity: 0.16, duration: 21, driftX: -8, driftY: -13 },
+];
 
 interface BackgroundEffectsProps {
   reducedMotion?: boolean;
 }
 
 export function BackgroundEffects({ reducedMotion }: BackgroundEffectsProps = {}) {
-  const [phase, setPhase] = useState(0);
-
-  useEffect(() => {
-    setPhase(Date.now() / 1000);
-  }, []);
-
-  // Animate orbs floating gently
-  useEffect(() => {
-    const ticks = setInterval(() => {
-      setPhase((prev) => prev + 0.016);
-    }, 16);
-    return () => clearInterval(ticks);
-  }, []);
-
-  // Generate orb data
-  const generateOrbs = () => {
-    const orbs = [];
-    for (let i = 0; i < 6; i++) {
-      const x = Math.random() * 100;
-      const y = Math.random() * 100;
-      const size = Math.random() * 2 + 0.5;
-      const opacity = Math.random() * 0.3 + 0.1;
-      const duration = reducedMotion ? 0 : 15 + Math.random() * 10;
-      orbs.push({ x, y, size, opacity, duration, index: i });
-    }
-    return orbs;
-  };
-
-  const orbs = generateOrbs();
-
   return (
     <motion.div
       className="fixed inset-0 pointer-events-none z-10"
@@ -112,7 +82,7 @@ export function BackgroundEffects({ reducedMotion }: BackgroundEffectsProps = {}
       >
         {orbs.map((orb) => (
           <motion.div
-            key={orb.index}
+            key={`${orb.x}-${orb.y}`}
             className="absolute rounded-full bg-emerald/20"
             style={{
               left: `${orb.x}%`,
@@ -122,10 +92,7 @@ export function BackgroundEffects({ reducedMotion }: BackgroundEffectsProps = {}
               transform: `translate(-50%, -50%)`,
               opacity: orb.opacity,
             }}
-            animate={reducedMotion ? {} : {
-              x: [0, Math.random() * 30 - 15],
-              y: [0, Math.random() * 30 - 15],
-            }}
+            animate={reducedMotion ? {} : { x: [0, orb.driftX], y: [0, orb.driftY] }}
             transition={{
               duration: orb.duration,
               repeat: Infinity,

@@ -524,6 +524,16 @@
   border: 1px solid rgba(16, 185, 129, 0.15);
   border-radius: 12px;
 }
+/* Portrait tagline chip: sits above the photo, never on top of it */
+.portrait-tagline-wrap {
+  position: relative;
+  z-index: 2;
+  padding-inline: 0.15rem;
+  line-height: 1.4;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
 
 /* Hover reveal lift */
 .hover-lift {
@@ -551,6 +561,92 @@
 /* Stagger container */
 .stagger-children > * {
   transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* ── Portrait frame (fixed box, aspect kept, never stretched) ────────────── */
+.portrait-frame {
+  position: relative;
+  width: 100%;
+  max-width: 26rem;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-surface);
+  isolation: isolate;
+}
+
+.portrait-frame img,
+.portrait-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.portrait-frame img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.portrait-frame canvas {
+  object-fit: fill;
+  object-position: center;
+}
+
+.portrait-veil {
+  background: linear-gradient(
+    to top,
+    rgba(5, 8, 7, 0.86) 0%,
+    rgba(5, 8, 7, 0.34) 42%,
+    transparent 72%,
+  );
+}
+
+/* Tagline above / over the portrait: mono, emerald, always readable */
+.portrait-tagline {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #EDEDEF;
+  text-shadow: 0 1px 2px rgba(5, 8, 7, 0.9), 0 0 8px rgba(5, 8, 7, 0.9);
+}
+
+@layer utilities {
+  .text-jakarta,
+  .font-jakarta {
+    font-family: var(--font-body), system-ui, sans-serif;
+  }
+}
+
+@media (min-width: 768px) {
+  /* Hero/CTA column: keep the magnet transform inside the container */
+  #hero > div > div:last-child {
+    max-width: 68rem;
+  }
+}
+
+/* Effects shutdown (toggle via data-effects="off" on <html>) ──────────────── */
+
+html[data-effects="off"] .particle-portrait-canvas,
+html[data-effects="off"] .spotlight-cursor,
+html[data-effects="off"] .exploded-photo > *:is(.exploded-photo__mid-layer, .exploded-photo__front-layer) {
+  display: none !important;
+}
+
+html[data-effects="off"] .liquid-ripple-layer,
+html[data-effects="off"] .before-after-split .before-after-split__slider-handle {
+  display: none !important;
+}
+
+html[data-effects="off"] .split-flap-word {
+  animation: none !important;
+}
+
+html[data-effects="off"] .infinite-zoom-bridge__frame {
+  transform: none !important;
+  transition: none !important;
 }
 
 /* Reduced motion keyframes for backgrounds */

@@ -21,6 +21,40 @@ interface GitHubUser {
   html_url: string;
 }
 
+interface GitHubRepository {
+  id: number;
+  name: string;
+  html_url: string;
+  description: string | null;
+  language: string | null;
+  stargazers_count: number;
+  forks_count: number;
+  pushed_at: string;
+}
+
+function isGitHubRepository(value: unknown): value is GitHubRepository {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "number" &&
+    "name" in value &&
+    typeof value.name === "string" &&
+    "html_url" in value &&
+    typeof value.html_url === "string" &&
+    "description" in value &&
+    (typeof value.description === "string" || value.description === null) &&
+    "language" in value &&
+    (typeof value.language === "string" || value.language === null) &&
+    "stargazers_count" in value &&
+    typeof value.stargazers_count === "number" &&
+    "forks_count" in value &&
+    typeof value.forks_count === "number" &&
+    "pushed_at" in value &&
+    typeof value.pushed_at === "string"
+  );
+}
+
 function GitHubIcon({
   size = 14,
   className = "",
@@ -125,6 +159,8 @@ function GitHubActivityWidget({
   total,
   activeDays,
   latestPush,
+  latestPushLoading,
+  latestPushError,
   contributions,
   isLoading,
   error,
@@ -133,6 +169,8 @@ function GitHubActivityWidget({
   total: number;
   activeDays: number;
   latestPush: string;
+  latestPushLoading: boolean;
+  latestPushError: boolean;
   contributions: GitHubContributionDay[];
   isLoading: boolean;
   error: string | null;
@@ -141,7 +179,6 @@ function GitHubActivityWidget({
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    setNow(Date.now());
     const intervalId = window.setInterval(() => setNow(Date.now()), 60 * 1000);
     return () => window.clearInterval(intervalId);
   }, []);
@@ -150,11 +187,10 @@ function GitHubActivityWidget({
     (latest, day) => (day.date > latest ? day.date : latest),
     "",
   );
-  const latestContribution = latestDate || latestPush;
   const latestLabel = useMemo(
-    () => (latestContribution ? formatRelativeTime(latestContribution) : ""),
+    () => (latestPush ? formatRelativeTime(latestPush) : ""),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [latestContribution, now],
+    [latestPush, now],
   );
 
   const weeks = useMemo(
@@ -167,7 +203,7 @@ function GitHubActivityWidget({
       className="rounded-xl border border-emerald-500/20 bg-gradient-to-br from-[#060D0A] via-[#091812] to-[#0C241B] p-4 sm:p-6"
       aria-labelledby="github-activity-title"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex items-start gap-3">
         <div className="flex items-center gap-3">
           <GitHubIcon size={18} className="text-emerald-400" />
           <div className="min-w-0">
@@ -175,30 +211,13 @@ function GitHubActivityWidget({
               id="github-activity-title"
               className="font-mono text-[13px] font-semibold uppercase tracking-[0.12em] text-gray-200"
             >
-              Engineering Activity &amp; GitHub Contributions
+              GitHub Contributions
             </h4>
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[12px] text-gray-400">
-                @ghabriel-sagala
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 animate-pulse rounded-full bg-emerald-400"
-                />
-                Live GitHub Sync
-              </span>
-            </div>
+            <p className="mt-1 font-mono text-[12px] text-gray-400">
+              @ghabriel-sagala
+            </p>
           </div>
         </div>
-        <a
-          href="https://github.com/ghabriel-sagala"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-full border border-emerald-500/30 px-3 py-1 font-mono text-[12px] text-emerald-300 transition-colors hover:bg-emerald-500/10"
-        >
-          @ghabriel-sagala ↗
-        </a>
       </div>
 
       <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -231,7 +250,11 @@ function GitHubActivityWidget({
             Latest Push
           </dt>
           <dd className="mt-2 font-mono text-[15px] font-medium text-gray-200">
-            {isLoading ? "Loading..." : latestLabel || "No activity yet"}
+            {latestPushLoading
+              ? "Loading..."
+              : latestPushError
+                ? "Unavailable"
+                : latestLabel || "No public push recorded"}
           </dd>
         </div>
       </dl>
@@ -337,29 +360,12 @@ function GitHubActivityWidget({
   );
 }
 
-const CURATED_PROJECTS = [
-  {
-    name: "Malang Mbois — Municipal Public Service Platform",
-    description:
-      "Laravel MVC platform with a real-time Leaflet.js CCTV mapping view, 10+ core modules, and a live REST API.",
-    language: "PHP / Blade",
-  },
-  {
-    name: "IoT Edge Monitoring",
-    description:
-      "Connected hardware-software dashboard that streams sensor data from edge devices into a web interface.",
-    language: "TypeScript",
-  },
-  {
-    name: "API Gateway & Cloud Deploy",
-    description:
-      "Containerized API gateway deployment pattern with monitoring and scalable routing for public services.",
-    language: "Docker / CI",
-  },
-];
-
 export default function GitHubProfileCard() {
   const [user, setUser] = useState<GitHubUser | null>(null);
+  const [repositories, setRepositories] = useState<GitHubRepository[]>([]);
+  const [repositoriesLoading, setRepositoriesLoading] = useState(true);
+  const [repositoriesError, setRepositoriesError] = useState<string | null>(null);
+  const [repositoriesRetryKey, setRepositoriesRetryKey] = useState(0);
   const [contributionData, setContributionData] = useState<GitHubContributionsData | null>(null);
   const [contributionsLoading, setContributionsLoading] = useState(true);
   const [contributionsError, setContributionsError] = useState<string | null>(null);
@@ -382,6 +388,62 @@ export default function GitHubProfileCard() {
     const interval = setInterval(fetchProfile, 5 * 60 * 1000);
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    const controller = new AbortController();
+
+    async function loadRepositories() {
+      try {
+        setRepositoriesLoading(true);
+        setRepositoriesError(null);
+
+        const response = await fetch(
+          `https://api.github.com/users/${username}/repos?type=owner&sort=pushed&direction=desc&per_page=100`,
+          { cache: "no-store", signal: controller.signal },
+        );
+
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}.`);
+        }
+
+        const payload: unknown = await response.json();
+        if (!Array.isArray(payload)) {
+          throw new Error("The repository response has an invalid shape.");
+        }
+
+        const recentRepositories = payload
+          .filter(isGitHubRepository)
+          .sort(
+            (a, b) =>
+              new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime(),
+          )
+          .slice(0, 3);
+
+        if (isMounted) setRepositories(recentRepositories);
+      } catch (loadError) {
+        if (controller.signal.aborted) return;
+        console.error("Could not load GitHub repositories.", loadError);
+        if (isMounted) {
+          setRepositoriesError("Public repositories could not be refreshed.");
+        }
+      } finally {
+        if (isMounted) setRepositoriesLoading(false);
+      }
+    }
+
+    void loadRepositories();
+    const intervalId = window.setInterval(
+      () => void loadRepositories(),
+      refreshIntervalMs,
+    );
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+      window.clearInterval(intervalId);
+    };
+  }, [repositoriesRetryKey, refreshIntervalMs, username]);
 
   useEffect(() => {
     let isMounted = true;
@@ -429,7 +491,7 @@ export default function GitHubProfileCard() {
   const contributions = contributionData?.contributions ?? [];
   const total = contributionData?.total ?? 0;
   const activeDays = contributionData?.activeDays ?? 0;
-  const latestPush = contributionData?.latestDate ?? "";
+  const latestPush = repositories[0]?.pushed_at ?? "";
   if (contributionsLoading && !user) {
     return (
       <section className="py-20 sm:py-24" id="github-card">
@@ -557,46 +619,118 @@ export default function GitHubProfileCard() {
                 total={total}
                 activeDays={activeDays}
                 latestPush={latestPush}
+                latestPushLoading={repositoriesLoading && !repositories.length}
+                latestPushError={Boolean(
+                  repositoriesError && !repositories.length,
+                )}
                 contributions={contributions}
                 isLoading={contributionsLoading}
                 error={contributionsError}
                 onRetry={() => setContributionsRetryKey((k) => k + 1)}
               />
             </div>
-
-            <div className="mt-8">
-              <h4 className="font-mono text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
-                Selected Projects
-              </h4>
-              <p className="mt-2 text-[13px] text-muted">
-                A curated set of projects, not a list of every repository.
-              </p>
-              <ul className="mt-4 divide-y divide-line border-t border-line">
-                {CURATED_PROJECTS.map((project) => (
-                  <li key={project.name} className="py-3">
-                    <p className="truncate text-[0.9375rem] font-medium text-ink">
-                      {project.name}
-                    </p>
-                    <p className="mt-1 line-clamp-2 text-[13px] text-muted">
-                      {project.description}
-                    </p>
-                    <p className="mt-1 font-mono text-[12px] text-muted">
-                      {project.language}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-              <a
-                href="https://github.com/ghabriel-sagala?tab=repositories"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 flex min-h-11 items-center gap-1.5 font-mono text-[13px] text-muted transition-colors hover:text-ink"
-              >
-                View all repositories
-                <ExternalLink size={11} aria-hidden="true" />
-              </a>
-            </div>
           </div>
+        </div>
+
+        <div className="mt-12 border-t border-line pt-8 lg:mt-16">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h3 className="display text-[1.375rem] leading-tight text-ink">
+                Latest public repositories
+              </h3>
+              <p className="mt-2 text-[13px] text-muted">
+                Ordered by most recent push.
+              </p>
+            </div>
+            <a
+              href="https://github.com/ghabriel-sagala?tab=repositories"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-11 items-center gap-1.5 font-mono text-[13px] text-muted transition-colors hover:text-ink"
+            >
+              View all repositories
+              <ExternalLink size={11} aria-hidden="true" />
+            </a>
+          </div>
+
+          {repositoriesError && repositories.length > 0 && (
+            <div role="status" className="mt-4 flex flex-wrap items-center gap-3">
+              <p className="text-[13px] text-muted">
+                {repositoriesError} Showing the last loaded data.
+              </p>
+              <button
+                type="button"
+                onClick={() => setRepositoriesRetryKey((key) => key + 1)}
+                className="min-h-11 rounded-full border border-line-strong px-3 font-mono text-[12px] text-ink transition-colors hover:bg-surface"
+              >
+                Try again
+              </button>
+            </div>
+          )}
+
+          {repositoriesLoading && repositories.length === 0 ? (
+            <p role="status" className="mt-5 text-[13px] text-muted">
+              Loading recent public repositories...
+            </p>
+          ) : repositoriesError && repositories.length === 0 ? (
+            <div role="alert" className="mt-5 flex flex-wrap items-center gap-3">
+              <p className="text-[13px] text-muted">{repositoriesError}</p>
+              <button
+                type="button"
+                onClick={() => setRepositoriesRetryKey((key) => key + 1)}
+                className="min-h-11 rounded-full border border-line-strong px-3 font-mono text-[12px] text-ink transition-colors hover:bg-surface"
+              >
+                Try again
+              </button>
+            </div>
+          ) : repositories.length === 0 ? (
+            <p className="mt-5 text-[13px] text-muted">
+              No public repositories were found for this account.
+            </p>
+          ) : (
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {repositories.map((repository) => (
+                <li key={repository.id}>
+                  <a
+                    href={repository.html_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-full min-h-36 flex-col rounded-lg border border-line bg-surface p-5 transition-colors hover:border-line-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <h4 className="break-words text-[0.9375rem] font-medium text-ink">
+                        {repository.name}
+                      </h4>
+                      <ExternalLink
+                        size={13}
+                        aria-hidden="true"
+                        className="mt-0.5 shrink-0 text-muted"
+                      />
+                    </div>
+                    {repository.description && (
+                      <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted">
+                        {repository.description}
+                      </p>
+                    )}
+                    <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5 font-mono text-[11px] text-muted">
+                      {repository.language && (
+                        <span>{repository.language}</span>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <Star size={11} aria-hidden="true" />
+                        {repository.stargazers_count}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <GitFork size={11} aria-hidden="true" />
+                        {repository.forks_count}
+                      </span>
+                      <span>Pushed {formatRelativeTime(repository.pushed_at)}</span>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </section>
