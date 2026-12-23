@@ -133,7 +133,7 @@ export default function FeaturedProject() {
                 href="#projects"
                 className="btn btn--primary group mt-8 w-fit"
               >
-                View selected work
+                Lihat Portofolio
                 <ArrowUpRight
                   size={16}
                   aria-hidden="true"

@@ -8,6 +8,7 @@ import Timeline from "@/components/Timeline";
 import Certificates from "@/components/Certificates";
 import ProjectShowcase from "@/components/ProjectShowcase";
 import GitHubProfileCard from "@/components/GitHubProfileCard";
+import ScrollReveal from "@/components/ScrollReveal";
 
 // --- DATA ---
 
@@ -231,43 +232,45 @@ export default function Home() {
       <WelcomePreloader />
 
       {/* HERO */}
-      <Hero />
+      <ScrollReveal id="hero">
+        <Hero />
+      </ScrollReveal>
 
       {/* ABOUT */}
-      <section id="about">
+      <ScrollReveal id="about">
         <About />
-      </section>
+      </ScrollReveal>
 
       {/* SKILLS */}
-      <div id="skills">
+      <ScrollReveal id="skills">
         <Skills />
-      </div>
+      </ScrollReveal>
 
       {/* EXPERIENCE & TIMELINE */}
-      <div id="pengalaman">
+      <ScrollReveal id="pengalaman">
         <Timeline title="Experience" items={pengalamanData} />
         <Timeline title="Organization & Leadership" items={organisasiData} />
-      </div>
+      </ScrollReveal>
 
       {/* PROJECTS */}
-      <div id="projects">
+      <ScrollReveal id="projects">
         <ProjectShowcase projects={proyekData} />
-      </div>
+      </ScrollReveal>
 
       {/* CERTIFICATES */}
-      <div id="sertifikat">
+      <ScrollReveal id="sertifikat">
         <Certificates certificates={sertifikatData} />
-      </div>
+      </ScrollReveal>
 
       {/* CONTACT */}
-      <section id="contact">
+      <ScrollReveal id="contact">
         <Contact />
-      </section>
+      </ScrollReveal>
 
       {/* GITHUB PROFILE CARD */}
-      <div id="github">
+      <ScrollReveal id="github">
         <GitHubProfileCard />
-      </div>
+      </ScrollReveal>
     </>
   );
 }

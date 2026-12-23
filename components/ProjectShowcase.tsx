@@ -116,7 +116,7 @@ export default function ProjectShowcase({
   }, [selectedProject, goToNext, goToPrev, portalRoot]);
 
   return (
-    <section className="relative py-16 sm:py-20 lg:py-24">
+    <section className="relative py-20 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         {/* Section header */}
         <motion.div
@@ -185,21 +185,21 @@ export default function ProjectShowcase({
                       index % 3 === 0 ? "aspect-[4/3]" : "aspect-[16/10]"
                     }`}
                   >
-                      <LiquidRippleWrapper
-                        active={liquidActive && effectsOn === "on"}
-                        onTap={() => setLiquidActive(true)}
-                        onLeave={() => setLiquidActive(false)}
-                      >
-                        <Image
-                          src={project.image}
-                          alt={project.title}
-                          fill
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                          loading="lazy"
-                        />
-                      </LiquidRippleWrapper>
-                    </div>
+                    <LiquidRippleWrapper
+                      active={liquidActive && effectsOn === "on"}
+                      onTap={() => setLiquidActive(true)}
+                      onLeave={() => setLiquidActive(false)}
+                    >
+                      <Image
+                        src={project.image}
+                        alt={project.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    </LiquidRippleWrapper>
+                  </div>
 
                   <div className="flex min-h-52 flex-col p-5 sm:p-6">
                     <div className="mb-3 flex items-start justify-between gap-4">
@@ -235,9 +235,9 @@ export default function ProjectShowcase({
                     <button
                       type="button"
                       onClick={() => setSelectedProject(project)}
-                      className="mt-5 inline-flex min-h-11 items-center gap-2 self-start rounded-md text-xs font-medium text-primary transition-colors hover:text-white active:text-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                      className="mt-5 inline-flex min-h-12 items-center gap-2 self-start rounded-md bg-[#10B981] px-4 py-2.5 text-xs font-medium text-[#050807] shadow-[0_0_16px_rgba(16,185,129,0.35)] transition-all hover:bg-[#34D399] hover:shadow-[0_0_22px_rgba(52,211,153,0.5)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#10B981]"
                     >
-                      View project details
+                      Lihat Detail
                       <ArrowUpRight size={15} aria-hidden="true" />
                     </button>
                   </div>

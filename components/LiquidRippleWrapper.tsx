@@ -58,7 +58,6 @@ export default function LiquidRippleWrapper({
       className="absolute inset-0 h-full w-full overflow-hidden"
       style={{ touchAction: "none" }}
       onMouseMove={move}
-      onMouseEnter={() => {}}
       onMouseLeave={end}
       onPointerDown={start}
       onPointerUp={end}

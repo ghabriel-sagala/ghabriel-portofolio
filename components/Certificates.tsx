@@ -11,6 +11,7 @@ interface CertificatesProps {
   certificates: Certificate[];
 }
 
+import ScrollReveal from "./ScrollReveal";
 export default function Certificates({ certificates }: CertificatesProps) {
   const reduceMotion = useReducedMotionPreference();
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);

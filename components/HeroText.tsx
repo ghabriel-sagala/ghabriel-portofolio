@@ -11,10 +11,24 @@ export default function HeroText() {
 
       <div className="space-y-2 text-sm sm:text-base">
         <p className="font-medium text-emerald-300">
-          Fullstack Engineer · Product-minded builder
+          Software Engineer · Data Enthusiast
         </p>
         <p className="text-ink-muted">
-          React · Node · IoT · UI · Infra · Cloud
+          React · Node · Next.js · Python · SQL · IoT
+        </p>
+      </div>
+
+      <div className="space-y-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+        <p className="max-w-[52ch] text-left lg:max-w-none">
+          I build clean, reliable web and backend products, and I enjoy turning
+          messy data into simple, useful views. My focus is software engineering
+          that ships: APIs, database design, and interfaces people can use
+          without thinking too hard.
+        </p>
+        <p className="max-w-[52ch] text-left lg:max-w-none">
+          I care about data as much as code: how it is collected, stored, and
+          shown in a way that helps real decisions. I am always learning, from
+          SQL and Python to cloud deployment and IoT.
         </p>
       </div>
 

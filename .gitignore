@@ -44,3 +44,6 @@ next-env.d.ts
 .freebuff/
 .taste-skill/
 .taste-tmp/
+.taste-tmp/
+.tmpfix/
+anti-slop/
