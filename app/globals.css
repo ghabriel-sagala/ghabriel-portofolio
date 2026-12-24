@@ -650,6 +650,98 @@ html[data-effects="off"] .infinite-zoom-bridge__frame {
 }
 
 /* Reduced motion keyframes for backgrounds */
+@keyframes toolkit-scroll-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes toolkit-scroll-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes toolkit-float-3d {
+  0%, 100% { transform: translateY(0) rotateY(-4deg) rotateX(3deg); }
+  50% { transform: translateY(-7px) rotateY(4deg) rotateX(-2deg); }
+}
+
+.toolkit-track-left {
+  animation: toolkit-scroll-left 26s linear infinite running;
+  min-width: max-content;
+  width: max-content;
+  will-change: transform;
+}
+
+.toolkit-track-right {
+  animation: toolkit-scroll-right 30s linear infinite running;
+  min-width: max-content;
+  width: max-content;
+  will-change: transform;
+}
+
+.toolkit-row:hover .toolkit-track-left,
+.toolkit-row:hover .toolkit-track-right {
+  animation-play-state: paused;
+}
+
+.toolkit-float {
+  animation: toolkit-float-3d 4.5s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.toolkit-mask {
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
+.toolkit-section[data-paused="true"] .toolkit-track-left,
+.toolkit-section[data-paused="true"] .toolkit-track-right,
+.toolkit-section[data-paused="true"] .toolkit-float {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolkit-motion-toggle {
+    display: none;
+  }
+
+  .toolkit-track-left,
+  .toolkit-track-right,
+  .toolkit-float {
+    animation: none;
+    will-change: auto;
+  }
+
+  .toolkit-row {
+    overflow: visible;
+  }
+
+  .toolkit-mask {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .toolkit-track-left,
+  .toolkit-track-right {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    transform: none;
+  }
+
+  .toolkit-track-left > ul:first-child,
+  .toolkit-track-right > ul:first-child {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0;
+  }
+
+  .toolkit-track-left > ul[aria-hidden="true"],
+  .toolkit-track-right > ul[aria-hidden="true"] {
+    display: none;
+  }
+}
+
 @keyframes orbit {
   from { transform: rotate(0deg) translateY(100px) rotate(0deg); }
   to { transform: rotate(360deg) translateY(100px) rotate(-360deg); }

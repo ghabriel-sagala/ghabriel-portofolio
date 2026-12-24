@@ -8,6 +8,7 @@ import Timeline from "@/components/Timeline";
 import Certificates from "@/components/Certificates";
 import ProjectShowcase from "@/components/ProjectShowcase";
 import GitHubProfileCard from "@/components/GitHubProfileCard";
+import ToolkitMarquee from "@/components/ToolkitMarquee";
 import ScrollReveal from "@/components/ScrollReveal";
 
 // --- DATA ---
@@ -239,6 +240,11 @@ export default function Home() {
       {/* ABOUT */}
       <ScrollReveal id="about">
         <About />
+      </ScrollReveal>
+
+      {/* TOOLKIT */}
+      <ScrollReveal>
+        <ToolkitMarquee />
       </ScrollReveal>
 
       {/* SKILLS */}
