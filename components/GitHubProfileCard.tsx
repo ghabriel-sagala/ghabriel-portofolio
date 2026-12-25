@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink, GitFork, Star, Users } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   isGitHubContributions,
   type GitHubContributionDay,
@@ -128,21 +128,42 @@ const activityMonthFormatter = new Intl.DateTimeFormat("en-US", {
 function getMonthLabels(
   weeks: Array<Array<GitHubContributionDay | null>>,
 ): string[] {
-  let previousMonth = -1;
+  const labels = Array.from({ length: weeks.length }, () => "");
+  const candidates: Array<{ weekIndex: number; date: string }> = [];
 
-  return weeks.map((week) => {
-    const firstDay = week.find(
+  weeks.forEach((week, weekIndex) => {
+    const days = week.filter(
       (day): day is GitHubContributionDay => day !== null,
     );
-    if (!firstDay) return "";
 
-    const date = new Date(`${firstDay.date}T00:00:00.000Z`);
-    const month = date.getUTCMonth();
-    if (month === previousMonth) return "";
+    if (weekIndex === 0 && days[0]) {
+      candidates.push({ weekIndex, date: days[0].date });
+    }
 
-    previousMonth = month;
-    return activityMonthFormatter.format(date);
+    days.forEach((day) => {
+      if (day.date.endsWith("-01")) {
+        candidates.push({ weekIndex, date: day.date });
+      }
+    });
   });
+
+  let lastLabelIndex = Number.NEGATIVE_INFINITY;
+
+  candidates
+    .sort(
+      (a, b) =>
+        a.weekIndex - b.weekIndex || a.date.localeCompare(b.date),
+    )
+    .forEach(({ weekIndex, date }) => {
+      if (labels[weekIndex] || weekIndex - lastLabelIndex < 3) return;
+
+      labels[weekIndex] = activityMonthFormatter.format(
+        new Date(`${date}T00:00:00.000Z`),
+      );
+      lastLabelIndex = weekIndex;
+    });
+
+  return labels;
 }
 
 const contributionLevelClasses: Record<number, string> = {
@@ -177,6 +198,7 @@ function GitHubActivityWidget({
   onRetry: () => void;
 }) {
   const [now, setNow] = useState(() => Date.now());
+  const heatmapScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const intervalId = window.setInterval(() => setNow(Date.now()), 60 * 1000);
@@ -197,10 +219,28 @@ function GitHubActivityWidget({
     () => groupContributionsIntoWeeks(contributions),
     [contributions],
   );
+  const monthLabels = useMemo(() => getMonthLabels(weeks), [weeks]);
+
+  useEffect(() => {
+    const heatmap = heatmapScrollRef.current;
+    if (
+      !heatmap ||
+      !weeks.length ||
+      !window.matchMedia("(max-width: 639px)").matches
+    ) {
+      return;
+    }
+
+    heatmap.scrollLeft = heatmap.scrollWidth;
+  }, [weeks.length]);
+
+  const weekGridStyle = {
+    gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
+  };
 
   return (
     <div
-      className="rounded-xl border border-emerald-500/20 bg-gradient-to-br from-[#060D0A] via-[#091812] to-[#0C241B] p-4 sm:p-6"
+      className="w-full min-w-0 rounded-xl border border-emerald-500/20 bg-gradient-to-br from-[#060D0A] via-[#091812] to-[#0C241B] p-4 sm:p-6"
       aria-labelledby="github-activity-title"
     >
       <div className="flex items-start gap-3">
@@ -303,41 +343,48 @@ function GitHubActivityWidget({
               <span>Last recorded day: {latestDate}</span>
             </div>
             <div
+              ref={heatmapScrollRef}
               aria-label={`GitHub contribution heatmap: ${total} contributions`}
-              className="grid w-max gap-1 overflow-x-auto pb-1"
+              className="w-full min-w-0 overflow-x-auto pb-1 sm:overflow-visible"
               role="img"
+              tabIndex={0}
             >
-              <div className="mb-1 grid auto-cols-[0.625rem] grid-flow-col gap-1 font-mono text-[9px] text-gray-500">
-                {getMonthLabels(weeks).map((label, index) => (
-                  <span key={`${label}-${index}`} className="whitespace-nowrap">
-                    {label}
-                  </span>
-                ))}
-              </div>
-              <div className="flex w-max gap-1">
-                {weeks.map((week, weekIndex) => (
-                  <div
-                    key={weekIndex}
-                    className="grid w-2.5 shrink-0 grid-rows-7 gap-1"
-                  >
-                    {week.map((day, dayIndex) =>
-                      day ? (
-                        <span
-                          key={day.date}
-                          aria-hidden="true"
-                          className={`size-2.5 rounded-[2px] transition-colors ${contributionLevelClasses[day.level]}`}
-                          title={`${day.count} contributions on ${day.date}`}
-                        />
-                      ) : (
-                        <span
-                          key={`empty-${weekIndex}-${dayIndex}`}
-                          aria-hidden="true"
-                          className="size-2.5"
-                        />
-                      ),
-                    )}
-                  </div>
-                ))}
+              <div className="grid w-full min-w-[40rem] gap-y-1 sm:min-w-0">
+                <div
+                  className="grid gap-x-[2px] font-mono text-[9px] text-gray-500"
+                  style={weekGridStyle}
+                >
+                  {monthLabels.map((label, index) => (
+                    <span key={index} className="whitespace-nowrap">
+                      {label}
+                    </span>
+                  ))}
+                </div>
+                <div className="grid gap-x-[2px]" style={weekGridStyle}>
+                  {weeks.map((week, weekIndex) => (
+                    <div
+                      key={weekIndex}
+                      className="grid min-w-0 grid-rows-7 gap-y-[2px]"
+                    >
+                      {week.map((day, dayIndex) =>
+                        day ? (
+                          <span
+                            key={day.date}
+                            aria-hidden="true"
+                            className={`aspect-square w-full min-w-0 rounded-[2px] transition-colors ${contributionLevelClasses[day.level]}`}
+                            title={`${day.count} contributions on ${day.date}`}
+                          />
+                        ) : (
+                          <span
+                            key={`empty-${weekIndex}-${dayIndex}`}
+                            aria-hidden="true"
+                            className="aspect-square w-full min-w-0"
+                          />
+                        ),
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-gray-400">
