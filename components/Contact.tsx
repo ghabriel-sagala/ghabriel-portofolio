@@ -1,20 +1,13 @@
 "use client";
 
-import { ArrowUpRight, Mail, MapPin, Send } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Send } from "lucide-react";
 import AnimatedCounter from "./AnimatedCounter";
 import { FaLinkedin as Linkedin } from "react-icons/fa";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
-import ScrollReveal from "./ScrollReveal";
 
 const socials = [
-  {
-    label: "WhatsApp",
-    value: "+6285744309579",
-    href: "https://wa.me/6285744309579",
-    icon: Send,
-  },
   {
     label: "Email",
     value: "ghabrielsagala@gmail.com",
@@ -163,17 +156,7 @@ export default function Contact() {
               <p className="mt-2 max-w-[26rem] text-[0.9375rem] leading-[1.65] text-muted">
                 Open to new projects, freelance, or full-time roles.
               </p>
-                            <div className="mt-5 flex flex-wrap gap-3">
-                <a
-                  href="https://wa.me/6285744309579"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--primary inline-flex items-center gap-2 justify-center"
-                  aria-label="WhatsApp: +6285744309579"
-                >
-                  <Send size={15} aria-hidden="true" />
-                  WhatsApp
-                </a>
+              <div className="mt-5 flex flex-wrap gap-3">
                 <a
                   href="mailto:ghabrielsagala@gmail.com"
                   className="btn btn--primary inline-flex items-center gap-2 justify-center"
