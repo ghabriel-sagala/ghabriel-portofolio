@@ -28,6 +28,19 @@ const pengalamanData = [
       `Collaborated within an Agile workflow under the guidance of two field supervisors, maintaining structured daily progress logbooks and delivering features on schedule.`,
     ],
   },
+  {
+    id: "exp2",
+    title: "PIJAK – Artificial Intelligence Training & Certification Program",
+    subtitle: "Dicoding Indonesia in collaboration with IBM SkillsBuild",
+    period: "Ongoing, 2026",
+    fullDesc:
+      "Taking part in an intensive technology training and certification program focused on Artificial Intelligence (AI), with practical study of core AI concepts, real-world applications, and industry-aligned workflows curated by Dicoding Indonesia and IBM SkillsBuild.",
+    bullets: [
+      "Building a strong foundation in Artificial Intelligence fundamentals and modern AI tools.",
+      "Applying AI concepts to practical problem-solving and technology use cases.",
+      "Following an industry-backed curriculum organized by Dicoding Indonesia and IBM SkillsBuild.",
+    ],
+  },
 ];
 
 const organisasiData = [
@@ -38,7 +51,6 @@ const organisasiData = [
     period: "Feb 2026 - Des 2026",
     fullDesc:
       "Memegang mandat kepemimpinan di jajaran Badan Pengurus Inti untuk merancang kerangka pemantauan organisasi. Mengoordinasikan kinerja tim BPH dan Staff Departemen secara langsung. Bertanggung jawab penuh dalam mengaudit akuntabilitas internal serta menyukseskan program krusial.",
-    status: "Demisioner · Desember 2026",
   },
   {
     id: "org2",

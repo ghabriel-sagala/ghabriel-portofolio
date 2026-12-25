@@ -51,7 +51,7 @@ export default function Timeline({ items, title }: TimelineProps) {
           <p className="max-w-[34rem] text-[1.0625rem] leading-[1.65] text-muted lg:justify-self-end">
             {isOrganization
               ? "Roles and responsibilities across student organizations and community events."
-              : "Professional work across public digital services and connected systems."}
+              : "Professional work and structured learning in technology."}
           </p>
         </motion.div>
 
